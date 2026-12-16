@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+!DOCTYPE html>
 <html lang="th">
 <head>
   <meta charset="UTF-8">
@@ -86,6 +86,30 @@
     }
     .preset-thumb.active {
       box-shadow: 0 0 0 3px #f59e0b, 0 6px 20px rgba(0,0,0,0.4);
+    }
+
+    /* === Toast notification (เด้งขึ้นมาเมื่อมีประกาศใหม่) === */
+    @keyframes toastSlideIn {
+      from { transform: translateX(120%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    @keyframes toastProgress {
+      from { width: 100%; }
+      to { width: 0%; }
+    }
+    .toast-show {
+      animation: toastSlideIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .toast-show #toastProgress {
+      animation: toastProgress 6s linear forwards;
+    }
+    /* === แถบประกาศเด้งเข้ามาจากด้านบน === */
+    @keyframes bannerSlideDown {
+      from { transform: translateY(-100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .banner-show {
+      animation: bannerSlideDown 0.35s cubic-bezier(0.16, 1, 0.3, 1);
     }
   </style>
 </head>
@@ -330,9 +354,26 @@
        ส่วนที่ 2: หน้าหลัก BLOX (สไตล์สะอาดตา + แผงควบคุมเจ้าของสำหรับ BLOX)
        ===================================================================== -->
   <div id="app-view" class="hidden min-h-screen flex flex-col">
-    <!-- แถบประกาศจากเจ้าของระบบ (Owner Broadcast Banner) -->
-    <div id="globalAnnouncementBar" class="hidden bg-amber-500 text-zinc-950 text-xs font-bold px-4 py-1.5 text-center shadow-sm">
-      📢 <span id="globalAnnouncementText"></span>
+    <!-- แถบประกาศจากเจ้าของระบบ (Owner Broadcast Banner) — แสดงทุกแท็บแบบ real-time -->
+    <div id="globalAnnouncementBar" class="hidden bg-amber-500 text-zinc-950 text-xs font-bold px-4 py-2 text-center shadow-sm flex items-center justify-center gap-2">
+      <span>📢</span>
+      <span id="globalAnnouncementText" class="flex-1"></span>
+      <button type="button" onclick="dismissAnnouncement()" class="text-zinc-900 hover:bg-black/10 rounded px-1.5 text-sm leading-none" title="ปิดประกาศชั่วคราว">×</button>
+    </div>
+
+    <!-- Toast แจ้งเตือนแบบเด้งขึ้นมา (สำหรับประกาศใหม่ / เตือนคำสั่งเจ้าของ) -->
+    <div id="toastNotify" class="hidden fixed top-4 right-4 z-50 max-w-sm bg-zinc-900 text-white rounded-xl shadow-2xl border border-amber-500/50 overflow-hidden">
+      <div class="flex items-start gap-3 p-4">
+        <div class="w-9 h-9 rounded-full bg-amber-500/20 flex items-center justify-center shrink-0">
+          <span class="text-xl">📢</span>
+        </div>
+        <div class="flex-1 min-w-0">
+          <p class="text-xs font-bold text-amber-400 mb-0.5">ประกาศจากเจ้าของระบบ</p>
+          <p id="toastNotifyText" class="text-sm text-zinc-100 break-words"></p>
+        </div>
+        <button type="button" onclick="closeToast()" class="text-zinc-400 hover:text-white text-lg leading-none shrink-0">×</button>
+      </div>
+      <div class="h-1 bg-amber-500" id="toastProgress"></div>
     </div>
 
     <!-- แถบเมนูด้านบน (Top Navbar) -->
@@ -630,23 +671,41 @@
     }
 
     function getSiteConfig() {
-      return JSON.parse(localStorage.getItem(STORAGE_KEYS.SITE_CONFIG) || '{"announcement":"","allowSignup":true}');
+      return JSON.parse(localStorage.getItem(STORAGE_KEYS.SITE_CONFIG) || '{"announcement":"","allowSignup":true,"annId":"","dismissedAnnId":""}');
     }
 
     function saveSiteConfig(cfg) {
+      // สร้าง ID ใหม่ทุกครั้งที่ประกาศเปลี่ยน เพื่อให้ toast เด้งได้แม้ว่าข้อความเดิม
+      if (cfg.announcement && cfg.announcement.trim() !== '') {
+        cfg.annId = 'ann_' + Date.now();
+      } else {
+        cfg.annId = '';
+      }
       localStorage.setItem(STORAGE_KEYS.SITE_CONFIG, JSON.stringify(cfg));
-      applySiteConfig();
+      applySiteConfig(true);
     }
 
-    function applySiteConfig() {
+    // applySiteConfig — อัปเดต UI + ถ้ามีประกาศใหม่ (annId เปลี่ยน) ให้เด้ง toast
+    function applySiteConfig(isFromSave) {
       const cfg = getSiteConfig();
       const bar = document.getElementById('globalAnnouncementBar');
       const text = document.getElementById('globalAnnouncementText');
+
       if (cfg.announcement && cfg.announcement.trim() !== '') {
         text.textContent = cfg.announcement;
         bar.classList.remove('hidden');
+        bar.classList.add('banner-show');
+
+        // เด้ง toast เมื่อมีประกาศใหม่ (annId เปลี่ยน และยังไม่ถูก dismiss)
+        if (cfg.annId && cfg.annId !== cfg.dismissedAnnId && isFromSave) {
+          showToast(cfg.announcement);
+          // บันทึกว่าได้แสดงแล้ว เพื่อไม่ให้เด้งซ้ำ
+          cfg.dismissedAnnId = cfg.annId;
+          localStorage.setItem(STORAGE_KEYS.SITE_CONFIG, JSON.stringify(cfg));
+        }
       } else {
         bar.classList.add('hidden');
+        bar.classList.remove('banner-show');
       }
 
       const annInput = document.getElementById('ownerAnnouncementInput');
@@ -654,6 +713,45 @@
 
       const toggle = document.getElementById('allowSignupToggle');
       if (toggle) toggle.checked = cfg.allowSignup !== false;
+    }
+
+    // === Toast notification ===
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toastNotify');
+      const text = document.getElementById('toastNotifyText');
+      if (!toast || !text) return;
+      text.textContent = message;
+      toast.classList.remove('hidden');
+      toast.classList.remove('toast-show');
+      // reflow เพื่อ restart animation
+      void toast.offsetWidth;
+      toast.classList.add('toast-show');
+
+      // ปิดอัตโนมัติหลัง 6 วินาที
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(closeToast, 6000);
+    }
+
+    function closeToast() {
+      const toast = document.getElementById('toastNotify');
+      if (toast) {
+        toast.classList.add('hidden');
+        toast.classList.remove('toast-show');
+      }
+      if (toastTimer) {
+        clearTimeout(toastTimer);
+        toastTimer = null;
+      }
+    }
+
+    // ปุ่ม × บนแถบประกาศ — ซ่อนชั่วคราวแต่ประกาศยังอยู่ในระบบ
+    function dismissAnnouncement() {
+      const bar = document.getElementById('globalAnnouncementBar');
+      if (bar) bar.classList.add('hidden');
+      const cfg = getSiteConfig();
+      cfg.dismissedAnnId = cfg.annId;
+      localStorage.setItem(STORAGE_KEYS.SITE_CONFIG, JSON.stringify(cfg));
     }
 
     // 1. โหลดข้อมูลทั้งหมดทันทีเมื่อเปิดหน้าเว็บ (ไม่ต้องล็อกอินใหม่หากเคยล็อกอินไว้แล้ว)
@@ -665,6 +763,7 @@
       applySiteConfig();
       attachFormListeners();
       setupDropZone();
+      setupAnnouncementWatcher(); // ← เปิดระบบ auto-refresh ประกาศข้ามแท็บ
 
       setTimeout(setCaptchaVerified, 800);
 
@@ -687,6 +786,79 @@
         document.getElementById('globalSearch').value = savedSearch;
       }
     });
+
+    // =========================================================================
+    // ระบบ Auto-Refresh ประกาศข้ามแท็บ (Cross-Tab Announcement Sync)
+    // =========================================================================
+    // - 'storage' event ทำงานเฉพาะเมื่อแท็บ *อื่น* แก้ localStorage (ไม่ใช่แท็บตัวเอง)
+    // - สำหรับแท็บเดียวกัน: เจ้าของกด "บันทึกประกาศ" → saveSiteConfig() → applySiteConfig(true) → เด้ง toast ทันที
+    // - สำหรับแท็บอื่น: localStorage 'storage' event → รีเฟรช banner + เด้ง toast
+    // - ป้องกันเผื่อกรณี storage event ไม่ไว (บางบราวเซอร์): โพลล์ทุก 2 วินาที
+    let lastSeenAnnId = null;
+
+    function setupAnnouncementWatcher() {
+      // บันทึก annId ปัจจุบันตอนโหลดครั้งแรก
+      const cfg = getSiteConfig();
+      lastSeenAnnId = cfg.annId || null;
+
+      // 1. ฟัง storage event — ทำงานเมื่อแท็บอื่นเขียน localStorage
+      window.addEventListener('storage', (e) => {
+        if (e.key === STORAGE_KEYS.SITE_CONFIG) {
+          handleAnnouncementChange(true);
+        } else if (e.key === STORAGE_KEYS.USERS) {
+          // ถ้าเจ้าของแบน/ลบ/เพิ่มเหรียญให้บัญชีปัจจุบัน → ซิงก์ทันที
+          syncCurrentUserFromUsers();
+        }
+      });
+
+      // 2. โพลล์ทุก 2 วินาทีเป็นด่านสำรอง (เผื่อ storage event ไม่ trigger)
+      setInterval(() => {
+        handleAnnouncementChange(false);
+        syncCurrentUserFromUsers();
+      }, 2000);
+    }
+
+    function handleAnnouncementChange(fromStorageEvent) {
+      const cfg = getSiteConfig();
+      const currentAnnId = cfg.annId || null;
+
+      // ถ้า annId เปลี่ยน → มีประกาศใหม่ หรือ ลบประกาศ
+      if (currentAnnId !== lastSeenAnnId) {
+        lastSeenAnnId = currentAnnId;
+        applySiteConfig(fromStorageEvent);
+      } else {
+        // annId เดิม แต่อาจมีการ toggle allowSignup → อัปเดต UI เบาๆ
+        const toggle = document.getElementById('allowSignupToggle');
+        if (toggle) toggle.checked = cfg.allowSignup !== false;
+      }
+    }
+
+    // ซิงก์ session ปัจจุบันจากฐานข้อมูล users — เผื่อเจ้าของแบน/เพิ่มเหรียญ
+    function syncCurrentUserFromUsers() {
+      const session = JSON.parse(localStorage.getItem(STORAGE_KEYS.SESSION) || 'null');
+      if (!session || !session.username) return;
+
+      const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '{}');
+      const fresh = users[session.username.toLowerCase()];
+      if (!fresh) return;
+
+      // ถ้าโดนแบน → เตะออกจากระบบทันที
+      if (fresh.banned && !isOwnerUser(fresh.username)) {
+        localStorage.removeItem(STORAGE_KEYS.SESSION);
+        document.getElementById('app-view').classList.add('hidden');
+        document.getElementById('auth-view').classList.remove('hidden');
+        showAuthAlert('บัญชีของคุณถูกระงับการใช้งานโดยเจ้าของระบบ (BLOX)');
+        return;
+      }
+
+      // อัปเดต balance ถ้าเจ้าของเพิ่มเหรียญ
+      if (fresh.balance !== session.balance) {
+        session.balance = fresh.balance;
+        localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(session));
+        const bal = document.getElementById('userBalance');
+        if (bal) bal.textContent = (fresh.balance ?? 0).toLocaleString();
+      }
+    }
 
     // บันทึกซ้ำก่อนปิดแท็บหรือออกจากเว็บเพื่อความชัวร์
     window.addEventListener('beforeunload', () => {
@@ -969,7 +1141,10 @@
       }
     }
 
-    // ตรวจสอบชื่อซ้ำทันทีขณะพิมพ์ (อนุญาตให้ตั้งชื่อ BLOX ได้ 1 คนเป็นเจ้าของ)
+    // ตรวจสอบชื่อซ้ำทันทีขณะพิมพ์ — ห้ามซ้อนกันเด็ดขาด
+    // กฎ: ชื่อ BLOX (case-insensitive) ใช้ได้คนเดียวเท่านั้น (first-come-first-served)
+    //      ถ้ามีเจ้าของ BLOX อยู่แล้ว → คนอื่นตั้งชื่อ BLOX ไม่ได้
+    //      ถ้ายังไม่มีใครสมัคร BLOX → คนแรกที่สมัครได้เป็นเจ้าของ
     function checkDuplicateUsername(rawName) {
       const statusEl = document.getElementById('usernameStatus');
       const inputEl = document.getElementById('regUsername');
@@ -986,29 +1161,40 @@
       const isTaken = Boolean(users[cleanName]) || reservedNames.includes(cleanName);
 
       statusEl.classList.remove('hidden');
+
       if (isTaken) {
-        statusEl.textContent = '❌ ชื่อนี้มีคนใช้แล้ว กรุณาเปลี่ยนชื่อใหม่';
+        // กรณีชื่อ BLOX ถูกใช้แล้ว → แยกข้อความให้ชัดเจน
+        if (cleanName === 'blox') {
+          statusEl.textContent = '❌ บัญชีเจ้าของระบบ (BLOX) ถูกสมัครแล้ว ห้ามใช้ชื่อนี้';
+        } else {
+          statusEl.textContent = '❌ ชื่อนี้มีคนใช้แล้ว กรุณาเปลี่ยนชื่อใหม่';
+        }
         statusEl.className = 'text-[11px] mt-1 text-red-400 font-medium';
         inputEl.classList.remove('border-green-500', 'border-amber-400');
         inputEl.classList.add('border-red-500');
         return true;
-      } else if (cleanName === 'blox') {
-        statusEl.textContent = '👑 ชื่อนี้ได้รับสิทธิ์เจ้าของระบบสูงสุด (Owner Control)';
+      }
+
+      // ชื่อ BLOX ยังว่าง → คนแรกที่สมัครได้เป็นเจ้าของ
+      if (cleanName === 'blox') {
+        statusEl.textContent = '👑 ชื่อนี้ยังว่าง — สมัครเพื่อเป็นเจ้าของระบบ (Owner) คนเดียวเท่านั้น';
         statusEl.className = 'text-[11px] mt-1 text-amber-400 font-bold';
         inputEl.classList.remove('border-red-500', 'border-green-500');
         inputEl.classList.add('border-amber-400');
         return false;
-      } else if (cleanName.length >= 3) {
+      }
+
+      if (cleanName.length >= 3) {
         statusEl.textContent = '✓ สามารถใช้ชื่อนี้ได้';
         statusEl.className = 'text-[11px] mt-1 text-green-400 font-medium';
         inputEl.classList.remove('border-red-500', 'border-amber-400');
         inputEl.classList.add('border-green-500');
         return false;
-      } else {
-        statusEl.classList.add('hidden');
-        inputEl.classList.remove('border-red-500', 'border-green-500', 'border-amber-400');
-        return false;
       }
+
+      statusEl.classList.add('hidden');
+      inputEl.classList.remove('border-red-500', 'border-green-500', 'border-amber-400');
+      return false;
     }
 
     // === แจ้งเตือนในหน้า Login/Signup (แก้ปัญหาปีกกาไม่ปิด + เพิ่ม hideAuthAlert ที่เคยหายไป) ===
@@ -1046,8 +1232,9 @@
           const password = document.getElementById('regPassword').value;
           const confirm = document.getElementById('regConfirm').value;
 
+          // ตรวจชื่อซ้ำ + กันชื่อเจ้าของซ้อนกัน (ห้ามซ้อนเด็ดขาด)
           if (checkDuplicateUsername(username)) {
-            showAuthAlert('ไม่สามารถสมัครได้: ชื่อผู้ใช้นี้ซ้ำกับบัญชีที่มีอยู่แล้ว');
+            showAuthAlert('ไม่สามารถสมัครได้: ชื่อผู้ใช้นี้ถูกใช้งานแล้ว หรือเป็นชื่อสงวน');
             return;
           }
 
@@ -1057,9 +1244,25 @@
           }
 
           const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '{}');
-          if (users[username.toLowerCase()]) {
+          const key = username.toLowerCase();
+
+          // ตรวจซ้ำอีกครั้งก่อนเขียน (กัน race condition)
+          if (users[key]) {
             showAuthAlert('ชื่อผู้ใช้นี้ถูกใช้งานแล้ว');
             return;
+          }
+
+          // กฎเจ้าของ: ใครสมัครชื่อ BLOX คนแรก = เจ้าของคนเดียว
+          // คนที่สองพยายามสมัครชื่อ BLOX → ถูก checkDuplicateUsername บล็อกไว้แล้ว
+          // แต่เผื่อไว้ตรวนอีกชั้น
+          const wantsOwner = isOwnerUser(username);
+          if (wantsOwner) {
+            // สแกนดู BLOX ใน users ทั้งหมด (case-insensitive)
+            const existingOwner = Object.values(users).find(u => isOwnerUser(u.username));
+            if (existingOwner) {
+              showAuthAlert('ระบบมีเจ้าของ (BLOX) แล้ว ห้ามสมัครชื่อนี้ซ้ำ');
+              return;
+            }
           }
 
           const newUser = {
@@ -1067,11 +1270,11 @@
             display,
             password,
             bio: '',
-            balance: isOwnerUser(username) ? 999999 : 0,
+            balance: wantsOwner ? 999999 : 0,
             banned: false
           };
 
-          users[username.toLowerCase()] = newUser;
+          users[key] = newUser;
           localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
 
           enterApp(newUser, true);
