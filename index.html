@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BLIOX - หน้าหลัก</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    /* โลโก้ BLIOX ตัว O เอียง */
+    .logo-o {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 4px solid currentColor;
+      transform: rotate(18deg);
+      margin: 0 2px;
+      position: relative;
+      vertical-align: middle;
+    }
+
+    .logo-o-sm {
+      display: inline-block;
+      width: 13px;
+      height: 13px;
+      border: 3.5px solid currentColor;
+      transform: rotate(18deg);
+      margin: 0 1.5px;
+      position: relative;
+      vertical-align: middle;
+    }
+
+    /* สปินเนอร์ยืนยันตัวตน */
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid #3b66f5;
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* แถบเลื่อนสไตล์สะอาดตา */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-[#f2f4f5] text-[#191919] min-h-screen overflow-x-hidden">
+
+  <!-- =====================================================================
+       ส่วนที่ 1: หน้า LOG IN & SIGN UP (BLIOX AUTHENTICATION)
+       ===================================================================== -->
+  <div id="auth-view" class="flex h-screen w-full bg-[#121215] text-white overflow-hidden">
+    <!-- แถบฟอร์มฝั่งซ้าย -->
+    <div class="w-full md:w-[440px] md:min-w-[440px] bg-[#121215] px-8 py-7 flex flex-col justify-between h-full overflow-y-auto z-10 shadow-2xl">
+      <div>
+        <!-- โลโก้ BLIOX -->
+        <div class="flex items-center justify-between mb-8">
+          <div class="text-2xl font-black tracking-tight flex items-center select-none text-white">
+            BLI<span class="logo-o"></span>X
+          </div>
+        </div>
+
+        <!-- กล่องข้อความแจ้งเตือน -->
+        <div id="authAlert" class="hidden mb-4 p-3 rounded-lg text-sm"></div>
+
+        <!-- ฟอร์ม LOG IN -->
+        <div id="login-box">
+          <h1 class="text-3xl font-extrabold tracking-tight mb-2">Log in to BLIOX</h1>
+          <p class="text-sm text-zinc-400 mb-6">Welcome back. Your friends are waiting.</p>
+
+          <form id="loginForm" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-zinc-200 mb-1.5">Username</label>
+              <input type="text" id="loginUsername" placeholder="Enter your username" required
+                class="w-full bg-[#18181c] border border-[#2e2e34] rounded-lg px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition">
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-zinc-200 mb-1.5">Password</label>
+              <div class="relative">
+                <input type="password" id="loginPassword" placeholder="Enter your password" required
+                  class="w-full bg-[#18181c] border border-[#2e2e34] rounded-lg px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition pr-10">
+                <button type="button" onclick="togglePassword('loginPassword')" class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- กล่องยืนยันตัวตน -->
+            <div onclick="verifyCaptcha()" class="bg-[#1c1c21] border border-[#2e2e34] hover:border-zinc-600 rounded-lg px-3.5 py-3 flex items-center justify-between cursor-pointer select-none transition">
+              <div class="flex items-center gap-3 text-sm text-zinc-200">
+                <div id="captchaCheck" class="w-5 h-5 rounded border-2 border-zinc-600 flex items-center justify-center transition">
+                  <div id="captchaSpinner" class="spinner"></div>
+                </div>
+                <span id="captchaText">Verifying...</span>
+              </div>
+              <div class="text-right text-[9px] text-zinc-400 leading-tight">
+                <strong class="block text-[10px] text-zinc-200 tracking-wider">BLIOX SHIELD</strong>
+                Privacy • Terms
+              </div>
+            </div>
+
+            <button type="submit" class="w-full bg-[#27272d] hover:bg-blue-600 border border-[#34343c] hover:border-blue-600 text-white font-semibold text-sm py-2.5 rounded-lg transition">
+              Log in
+            </button>
+
+            <div class="text-center pt-1">
+              <button type="button" onclick="showSavedAccounts()" class="text-xs font-medium text-blue-500 hover:underline">
+                Forgot Password or Username?
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- ฟอร์ม SIGN UP -->
+        <div id="signup-box" class="hidden">
+          <h1 class="text-3xl font-extrabold tracking-tight mb-2">Create account</h1>
+          <p class="text-sm text-zinc-400 mb-5">Play, create, and hang out with your friends.</p>
+
+          <form id="signupForm" class="space-y-3.5">
+            <div>
+              <label class="block text-xs font-semibold text-zinc-200 mb-1.5">Birthday</label>
+              <div class="grid grid-cols-3 gap-2">
+                <select id="birthMonth" required class="bg-[#18181c] border border-[#2e2e34] rounded-lg px-2.5 py-2 text-xs text-zinc-300 focus:outline-none focus:border-blue-500">
+                  <option value="" disabled selected>Month</option>
+                  <option>January</option><option>February</option><option>March</option>
+                  <option>April</option><option>May</option><option>June</option>
+                  <option>July</option><option>August</option><option>September</option>
+                  <option>October</option><option>November</option><option>December</option>
+                </select>
+                <select id="birthDay" required class="bg-[#18181c] border border-[#2e2e34] rounded-lg px-2.5 py-2 text-xs text-zinc-300 focus:outline-none focus:border-blue-500"></select>
+                <select id="birthYear" required class="bg-[#18181c] border border-[#2e2e34] rounded-lg px-2.5 py-2 text-xs text-zinc-300 focus:outline-none focus:border-blue-500"></select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-zinc-200 mb-1.5">Username</label>
+              <input type="text" id="regUsername" placeholder="Don't use your real name" required minlength="3"
+                class="w-full bg-[#18181c] border border-[#2e2e34] rounded-lg px-3.5 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-blue-500 transition">
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-zinc-200 mb-1.5">Display name <span class="text-zinc-500 font-normal">optional</span></label>
+              <input type="text" id="regDisplay" placeholder="What your friends see"
+                class="w-full bg-[#18181c] border border-[#2e2e34] rounded-lg px-3.5 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-blue-500 transition">
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-zinc-200 mb-1.5">Password</label>
+              <div class="relative">
+                <input type="password" id="regPassword" placeholder="At least 8 characters" required minlength="8"
+                  class="w-full bg-[#18181c] border border-[#2e2e34] rounded-lg px-3.5 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-blue-500 transition pr-10">
+                <button type="button" onclick="togglePassword('regPassword')" class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-zinc-200 mb-1.5">Confirm password</label>
+              <input type="password" id="regConfirm" placeholder="Repeat your password" required minlength="8"
+                class="w-full bg-[#18181c] border border-[#2e2e34] rounded-lg px-3.5 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-blue-500 transition">
+            </div>
+
+            <button type="submit" class="w-full bg-[#27272d] hover:bg-blue-600 border border-[#34343c] hover:border-blue-600 text-white font-semibold text-sm py-2.5 rounded-lg transition mt-2">
+              Sign up
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- ส่วนท้ายสลับหน้า Log in / Sign up -->
+      <div class="pt-4 border-t border-zinc-800/80 text-xs text-zinc-400">
+        <div id="toSignupLink">
+          New to BLIOX? <button type="button" onclick="switchAuthMode('signup')" class="text-blue-500 font-semibold hover:underline">Sign up</button>
+        </div>
+        <div id="toLoginLink" class="hidden">
+          Already have an account? <button type="button" onclick="switchAuthMode('login')" class="text-blue-500 font-semibold hover:underline">Log in</button>
+        </div>
+        <div class="mt-3 text-[11px] text-zinc-600">© 2026 BLIOX</div>
+      </div>
+    </div>
+
+    <!-- พื้นหลังฝั่งขวา (เปลี่ยนรูปได้และบันทึกอัตโนมัติ) -->
+    <div id="heroBg" class="flex-1 relative bg-[#1b2838] flex flex-col justify-end p-8 md:p-12 overflow-hidden hidden sm:flex">
+      <!-- ปุ่มเปลี่ยนรูปพื้นหลัง & รีเซ็ต -->
+      <div class="absolute top-5 right-6 z-20 flex items-center gap-2">
+        <input type="file" id="bgUploader" accept="image/*" class="hidden" onchange="handleBgUpload(event)">
+        <button type="button" onclick="document.getElementById('bgUploader').click()"
+          class="bg-black/60 hover:bg-blue-600/90 text-zinc-200 hover:text-white border border-white/15 backdrop-blur-md px-3.5 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 shadow-lg">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+            <polyline points="21 15 16 10 5 21"></polyline>
+          </svg>
+          เปลี่ยนรูปพื้นหลัง
+        </button>
+        <button type="button" id="resetBgBtn" onclick="resetBgImage()" title="กลับไปใช้รูปเริ่มต้น"
+          class="hidden bg-black/60 hover:bg-red-600/90 text-zinc-200 hover:text-white border border-white/15 backdrop-blur-md px-2.5 py-1.5 rounded-lg text-xs font-medium transition shadow-lg">
+          รีเซ็ต
+        </button>
+      </div>
+
+      <!-- รูปภาพพื้นหลังที่ผู้ใช้เลือก (บันทึกลง localStorage) -->
+      <img id="customHeroImg" class="hidden absolute inset-0 w-full h-full object-cover z-0" alt="Custom Background">
+
+      <!-- ฉาก Classic BLIOX เริ่มต้น (วาดด้วย Canvas คมชัดเสมอ) -->
+      <canvas id="classicCanvas" width="1280" height="720" class="absolute inset-0 w-full h-full object-cover z-0"></canvas>
+
+      <!-- เอฟเฟกต์ไล่ระดับสีให้กลืนกับแถบซ้าย -->
+      <div class="absolute inset-0 pointer-events-none z-10"
+        style="background: linear-gradient(90deg, #121215 0%, rgba(18, 18, 21, 0.35) 18%, rgba(18, 18, 21, 0) 50%), linear-gradient(0deg, rgba(18, 18, 21, 0.9) 0%, rgba(18, 18, 21, 0) 40%);">
+      </div>
+
+      <!-- ข้อความมุมขวาล่าง -->
+      <div class="relative z-20 text-right">
+        <h2 class="text-2xl md:text-3xl font-extrabold text-white drop-shadow-lg mb-1">Your next favorite game is here.</h2>
+        <p class="text-sm text-zinc-300 drop-shadow">Jump in with friends on BLIOX.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       ส่วนที่ 2: หน้าหลัก BLIOX (สไตล์สะอาดตา ไม่มีรายการเกม)
+       ===================================================================== -->
+  <div id="app-view" class="hidden min-h-screen flex flex-col">
+    <!-- แถบเมนูด้านบน (Top Navbar) -->
+    <header class="sticky top-0 z-30 h-12 bg-white border-b border-zinc-200 px-4 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-6">
+        <!-- โลโก้ BLIOX -->
+        <button onclick="navigateTab('home')" class="text-xl font-black tracking-tight flex items-center text-[#191919] select-none">
+          BLI<span class="logo-o-sm"></span>X
+        </button>
+
+        <!-- ลิงก์แถบบน -->
+        <nav class="hidden md:flex items-center gap-6 text-sm font-semibold text-zinc-700">
+          <button onclick="navigateTab('charts')" class="hover:text-black transition">อันดับ</button>
+          <button onclick="navigateTab('marketplace')" class="hover:text-black transition">มาร์เก็ตเพลส</button>
+          <button onclick="navigateTab('create')" class="hover:text-black transition">สร้างสรรค์</button>
+          <button onclick="navigateTab('currency')" class="hover:text-black transition">Bliox</button>
+        </nav>
+      </div>
+
+      <!-- ช่องค้นหาตรงกลาง -->
+      <div class="flex-1 max-w-md hidden sm:block">
+        <div class="relative">
+          <svg class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="globalSearch" oninput="saveDraftSearch(this.value)" placeholder="ค้นหา"
+            class="w-full bg-[#f2f4f5] border border-zinc-300/80 rounded-lg pl-9 pr-3 py-1 text-sm text-zinc-800 placeholder-zinc-500 focus:outline-none focus:bg-white focus:border-zinc-400 transition">
+        </div>
+      </div>
+
+      <!-- แถบผู้ใช้มุมขวาบน -->
+      <div class="flex items-center gap-3.5 text-sm">
+        <button onclick="navigateTab('profile')" class="flex items-center gap-2 hover:bg-zinc-100 px-2 py-1 rounded-full transition">
+          <div class="w-6 h-6 rounded-full bg-amber-400 border border-zinc-300 flex items-center justify-center text-[11px] font-bold text-zinc-900 overflow-hidden">
+            <span id="navAvatarInitial">B</span>
+          </div>
+          <span id="navUsername" class="font-semibold text-zinc-800 hidden sm:inline">BLIOX_User</span>
+        </button>
+
+        <button onclick="navigateTab('messages')" class="relative p-1.5 text-zinc-700 hover:bg-zinc-100 rounded-full transition" title="การแจ้งเตือน">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+        </button>
+
+        <div class="flex items-center gap-1 text-zinc-800 font-semibold px-1.5">
+          <span class="w-4 h-4 rounded-sm border-2 border-zinc-700 inline-block rotate-12"></span>
+          <span id="userBalance">0</span>
+        </div>
+
+        <button onclick="logoutUser()" class="p-1.5 text-zinc-600 hover:text-red-600 hover:bg-red-50 rounded-full transition" title="ออกจากระบบ">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- พื้นที่เนื้อหาหลัก (แถบซ้าย + เนื้อหาขวา) -->
+    <div class="flex flex-1">
+      <!-- แถบเมนูด้านซ้าย (Left Sidebar) -->
+      <aside class="w-56 bg-white border-r border-zinc-200 p-3 hidden md:flex flex-col justify-between shrink-0">
+        <div>
+          <!-- โปรไฟล์ย่อด้านบนซ้าย -->
+          <div class="flex items-center gap-2.5 p-2 mb-2 border-b border-zinc-100 pb-3">
+            <div class="w-10 h-10 rounded-full bg-amber-300 border border-zinc-300 flex items-center justify-center font-extrabold text-zinc-900 shrink-0" id="sideAvatarInitial">
+              B
+            </div>
+            <div class="min-w-0 flex-1">
+              <div id="sideDisplayName" class="text-sm font-bold text-zinc-900 truncate">BLIOX_User</div>
+              <div id="sideHandle" class="text-xs text-zinc-500 truncate">@bliox_user</div>
+              <span id="verifyBadge" class="inline-block mt-1 px-2 py-0.5 text-[10px] font-semibold rounded bg-zinc-200 text-zinc-600">
+                ไม่ได้ตรวจสอบ
+              </span>
+            </div>
+          </div>
+
+          <!-- รายการเมนู -->
+          <nav class="space-y-0.5 text-sm font-medium text-zinc-700" id="sideNavMenu">
+            <button onclick="navigateTab('home')" data-tab="home" class="side-link w-full flex items-center gap-3 px-3 py-2 rounded-lg bg-zinc-100 text-black font-semibold">
+              <span>🏠</span> หน้าหลัก
+            </button>
+            <button onclick="navigateTab('profile')" data-tab="profile" class="side-link w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-zinc-100 transition">
+              <span>👤</span> โปรไฟล์
+            </button>
+            <button onclick="navigateTab('plus')" data-tab="plus" class="side-link w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-zinc-100 transition">
+              <span>💠</span> BLIOX Plus
+            </button>
+            <button onclick="navigateTab('messages')" data-tab="messages" class="side-link w-full flex items-center justify-between px-3 py-2 rounded-lg hover:bg-zinc-100 transition">
+              <span class="flex items-center gap-3"><span>💬</span> ข้อความ</span>
+              <span class="bg-blue-600 text-white text-[11px] font-bold px-1.5 py-0.2 rounded-full">1</span>
+            </button>
+            <button onclick="navigateTab('friends')" data-tab="friends" class="side-link w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-zinc-100 transition">
+              <span>👥</span> เพื่อน
+            </button>
+            <button onclick="navigateTab('avatar')" data-tab="avatar" class="side-link w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-zinc-100 transition">
+              <span>👕</span> อวาตาร์
+            </button>
+            <button onclick="navigateTab('inventory')" data-tab="inventory" class="side-link w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-zinc-100 transition">
+              <span>🎒</span> คลังไอเท็ม
+            </button>
+            <button onclick="navigateTab('trade')" data-tab="trade" class="side-link w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-zinc-100 transition">
+              <span>🔄</span> การแลกเปลี่ยน
+            </button>
+            <button onclick="navigateTab('groups')" data-tab="groups" class="side-link w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-zinc-100 transition">
+              <span>🏛️</span> ชุมชน
+            </button>
+            <button onclick="navigateTab('blog')" data-tab="blog" class="side-link w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-zinc-100 transition">
+              <span>📰</span> ห้องข่าว
+            </button>
+          </nav>
+        </div>
+
+        <button onclick="logoutUser()" class="mt-4 w-full text-left px-3 py-2 text-xs font-semibold text-zinc-500 hover:text-red-600 hover:bg-zinc-100 rounded-lg transition">
+          ออกจากระบบ
+        </button>
+      </aside>
+
+      <!-- พื้นที่เนื้อหาหลักฝั่งขวา (ไม่มีรายการเกม) -->
+      <main class="flex-1 p-6 md:p-8 max-w-5xl">
+        <!-- แท็บ: หน้าหลัก -->
+        <div id="tab-home" class="tab-content space-y-6">
+          <h1 class="text-2xl font-extrabold text-zinc-900">หน้าหลัก</h1>
+
+          <!-- การ์ดตั้งค่าบัญชีของคุณ (ตามภาพต้นฉบับ) -->
+          <div id="accountSetupCard" class="bg-white border border-zinc-200 rounded-xl p-5 shadow-xs">
+            <div class="flex items-center gap-2 font-bold text-zinc-900 text-base mb-1.5">
+              <svg class="w-4 h-4 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+              <span>ตั้งค่าบัญชีของคุณ</span>
+            </div>
+            <p class="text-sm text-zinc-600 mb-4" id="accountSetupDesc">
+              ตรวจสอบอายุเพื่อปลดล็อคแชทและฟีเจอร์เพิ่มเติม
+            </p>
+            <button id="unlockBtn" onclick="verifyUserAccount()"
+              class="bg-zinc-200 hover:bg-zinc-300 text-zinc-800 font-semibold text-xs px-4 py-2 rounded-lg transition">
+              ปลดล็อค
+            </button>
+          </div>
+
+          <!-- กล่องสถานะการบันทึกข้อมูลอัตโนมัติ -->
+          <div class="bg-white border border-zinc-200 rounded-xl p-5">
+            <h2 class="text-sm font-bold text-zinc-800 mb-1">สถานะระบบบันทึกข้อมูล (Auto-Save)</h2>
+            <p class="text-xs text-zinc-500">
+              ข้อมูลบัญชี รูปภาพพื้นหลัง การตั้งค่า และหน้าที่คุณเปิดอยู่จะถูกบันทึกอัตโนมัติเมื่อออกจากเว็บหรือรีเฟรชหน้าจอ
+            </p>
+          </div>
+        </div>
+
+        <!-- แท็บ: โปรไฟล์ -->
+        <div id="tab-profile" class="tab-content hidden space-y-5">
+          <h1 class="text-2xl font-extrabold text-zinc-900">โปรไฟล์</h1>
+          <div class="bg-white border border-zinc-200 rounded-xl p-6 flex flex-col sm:flex-row items-center gap-5">
+            <div class="w-20 h-20 rounded-full bg-amber-300 border-2 border-zinc-300 flex items-center justify-center text-3xl font-black text-zinc-900" id="profileBigInitial">
+              B
+            </div>
+            <div class="text-center sm:text-left flex-1">
+              <h2 class="text-xl font-bold text-zinc-900" id="profileDisplay">BLIOX_User</h2>
+              <p class="text-sm text-zinc-500" id="profileUsername">@bliox_user</p>
+              <div class="mt-3 flex flex-wrap justify-center sm:justify-start gap-4 text-xs text-zinc-600">
+                <span><strong>0</strong> เพื่อน</span>
+                <span><strong>0</strong> ผู้ติดตาม</span>
+                <span><strong>0</strong> กำลังติดตาม</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- แก้ไขคำแนะนำตัว (บันทึกอัตโนมัติ) -->
+          <div class="bg-white border border-zinc-200 rounded-xl p-5">
+            <label class="block text-sm font-bold text-zinc-800 mb-2">เกี่ยวกับฉัน (บันทึกอัตโนมัติ)</label>
+            <textarea id="userBioInput" rows="3" oninput="saveUserBio(this.value)" placeholder="เขียนแนะนำตัวสั้นๆ ของคุณ..."
+              class="w-full bg-[#f2f4f5] border border-zinc-300 rounded-lg p-3 text-sm text-zinc-800 focus:outline-none focus:bg-white focus:border-blue-500"></textarea>
+          </div>
+        </div>
+
+        <!-- แท็บ: ข้อความ -->
+        <div id="tab-messages" class="tab-content hidden space-y-5">
+          <h1 class="text-2xl font-extrabold text-zinc-900">ข้อความ</h1>
+          <div class="bg-white border border-zinc-200 rounded-xl p-5">
+            <div class="flex items-start justify-between border-b border-zinc-100 pb-4">
+              <div>
+                <span class="text-xs font-bold text-blue-600">ระบบ BLIOX</span>
+                <h3 class="font-bold text-zinc-900 text-sm mt-0.5">ยินดีต้อนรับสู่ BLIOX!</h3>
+                <p class="text-xs text-zinc-600 mt-1">บัญชีของคุณพร้อมใช้งานแล้ว ระบบจะบันทึกการตั้งค่าและรูปพื้นหลังของคุณให้อัตโนมัติ</p>
+              </div>
+              <span class="text-[11px] text-zinc-400">วันนี้</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- แท็บอื่นๆ -->
+        <div id="tab-generic" class="tab-content hidden space-y-5">
+          <h1 class="text-2xl font-extrabold text-zinc-900" id="genericTabTitle">หมวดหมู่</h1>
+          <div class="bg-white border border-zinc-200 rounded-xl p-8 text-center">
+            <p class="text-sm text-zinc-500">ไม่มีรายการแสดงผลในหมวดหมู่นี้</p>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // ระบบบันทึกข้อมูลอัตโนมัติ (LocalStorage Auto-Save Manager)
+    // =========================================================================
+    const STORAGE_KEYS = {
+      USERS: 'bliox_saved_users_v2',
+      SESSION: 'bliox_active_session_v2',
+      CUSTOM_BG: 'bliox_custom_bg_v2',
+      ACTIVE_TAB: 'bliox_active_tab_v2',
+      DRAFT_SEARCH: 'bliox_draft_search_v2'
+    };
+
+    let isCaptchaVerified = false;
+
+    // 1. โหลดข้อมูลทั้งหมดทันทีเมื่อเปิดหน้าเว็บ
+    window.addEventListener('DOMContentLoaded', () => {
+      populateDateSelects();
+      restoreSavedBackground();
+      drawClassicScene();
+
+      // จำลองการยืนยันตัวตนอัตโนมัติ
+      setTimeout(setCaptchaVerified, 900);
+
+      // ตรวจสอบเซสชันที่ล็อกอินค้างไว้
+      const savedSession = JSON.parse(localStorage.getItem(STORAGE_KEYS.SESSION) || 'null');
+      if (savedSession && savedSession.username) {
+        enterApp(savedSession, false);
+      }
+
+      // คืนค่าช่องค้นหาที่พิมพ์ค้างไว้
+      const savedSearch = localStorage.getItem(STORAGE_KEYS.DRAFT_SEARCH);
+      if (savedSearch) {
+        document.getElementById('globalSearch').value = savedSearch;
+      }
+    });
+
+    // บันทึกซ้ำก่อนปิดแท็บหรือออกจากเว็บเพื่อความชัวร์
+    window.addEventListener('beforeunload', () => {
+      const currentBio = document.getElementById('userBioInput');
+      if (currentBio) {
+        saveUserBio(currentBio.value);
+      }
+    });
+
+    // 2. ระบบเปลี่ยนรูปพื้นหลัง & บันทึกลงเครื่องถาวร
+    function handleBgUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const dataUrl = e.target.result;
+        try {
+          localStorage.setItem(STORAGE_KEYS.CUSTOM_BG, dataUrl);
+          applyBackgroundImage(dataUrl);
+          showAuthAlert('บันทึกรูปพื้นหลังเรียบร้อยแล้ว!', 'success');
+        } catch (err) {
+          // กรณีไฟล์ใหญ่เกินโควต้า localStorage ให้แสดงผลชั่วคราว
+          applyBackgroundImage(dataUrl);
+          showAuthAlert('เปลี่ยนรูปแล้ว (ไฟล์ขนาดใหญ่เกินกว่าจะบันทึกถาวรในเบราว์เซอร์)', 'error');
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function applyBackgroundImage(dataUrl) {
+      const img = document.getElementById('customHeroImg');
+      const canvas = document.getElementById('classicCanvas');
+      const resetBtn = document.getElementById('resetBgBtn');
+
+      img.src = dataUrl;
+      img.classList.remove('hidden');
+      canvas.classList.add('hidden');
+      resetBtn.classList.remove('hidden');
+    }
+
+    function restoreSavedBackground() {
+      const savedBg = localStorage.getItem(STORAGE_KEYS.CUSTOM_BG);
+      if (savedBg) {
+        applyBackgroundImage(savedBg);
+      }
+    }
+
+    function resetBgImage() {
+      localStorage.removeItem(STORAGE_KEYS.CUSTOM_BG);
+      const img = document.getElementById('customHeroImg');
+      const canvas = document.getElementById('classicCanvas');
+      const resetBtn = document.getElementById('resetBgBtn');
+
+      img.src = '';
+      img.classList.add('hidden');
+      canvas.classList.remove('hidden');
+      resetBtn.classList.add('hidden');
+    }
+
+    // 3. ระบบยืนยันตัวตน & สลับหน้า Login/Signup
+    function setCaptchaVerified() {
+      isCaptchaVerified = true;
+      const check = document.getElementById('captchaCheck');
+      const text = document.getElementById('captchaText');
+      if (!check || !text) return;
+      check.classList.remove('border-zinc-600');
+      check.classList.add('bg-green-600', 'border-green-600');
+      check.innerHTML = '<svg class="w-3.5 h-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+      text.textContent = 'Success! Human verified';
+    }
+
+    function verifyCaptcha() {
+      if (!isCaptchaVerified) setCaptchaVerified();
+    }
+
+    function togglePassword(id) {
+      const input = document.getElementById(id);
+      input.type = input.type === 'password' ? 'text' : 'password';
+    }
+
+    function switchAuthMode(mode) {
+      hideAuthAlert();
+      if (mode === 'signup') {
+        document.getElementById('login-box').classList.add('hidden');
+        document.getElementById('signup-box').classList.remove('hidden');
+        document.getElementById('toSignupLink').classList.add('hidden');
+        document.getElementById('toLoginLink').classList.remove('hidden');
+      } else {
+        document.getElementById('signup-box').classList.add('hidden');
+        document.getElementById('login-box').classList.remove('hidden');
+        document.getElementById('toLoginLink').classList.add('hidden');
+        document.getElementById('toSignupLink').classList.remove('hidden');
+      }
+    }
+
+    function showAuthAlert(msg, type = 'error') {
+      const el = document.getElementById('authAlert');
+      el.textContent = msg;
+      el.className = type === 'error'
+        ? 'mb-4 p-3 rounded-lg text-xs bg-red-500/15 border border-red-500/40 text-red-300'
+        : 'mb-4 p-3 rounded-lg text-xs bg-green-500/15 border border-green-500/40 text-green-300';
+      el.classList.remove('hidden');
+    }
+
+    function hideAuthAlert() {
+      document.getElementById('authAlert').classList.add('hidden');
+    }
+
+    // 4. สมัครสมาชิกและเข้าสู่ระบบ (บันทึกทุกอย่างลง LocalStorage)
+    document.getElementById('signupForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const username = document.getElementById('regUsername').value.trim();
+      const display = document.getElementById('regDisplay').value.trim() || username;
+      const password = document.getElementById('regPassword').value;
+      const confirm = document.getElementById('regConfirm').value;
+
+      if (password !== confirm) {
+        showAuthAlert('รหัสผ่านทั้งสองช่องไม่ตรงกัน');
+        return;
+      }
+
+      const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '{}');
+      if (users[username.toLowerCase()]) {
+        showAuthAlert('ชื่อผู้ใช้นี้ถูกใช้งานแล้ว');
+        return;
+      }
+
+      const newUser = {
+        username,
+        display,
+        password,
+        verified: false,
+        bio: ''
+      };
+
+      users[username.toLowerCase()] = newUser;
+      localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+
+      // เข้าสู่ระบบและบันทึกเซสชันทันที
+      enterApp(newUser, true);
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      if (!isCaptchaVerified) {
+        showAuthAlert('กรุณารอการยืนยันตัวตนสักครู่');
+        return;
+      }
+
+      const username = document.getElementById('loginUsername').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '{}');
+      const user = users[username.toLowerCase()];
+
+      if (!user || user.password !== password) {
+        showAuthAlert('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง (หากยังไม่มีบัญชี กด Sign up ด้านล่าง)');
+        return;
+      }
+
+      enterApp(user, true);
+    });
+
+    function showSavedAccounts() {
+      const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '{}');
+      const names = Object.values(users).map(u => u.username);
+      if (names.length === 0) {
+        showAuthAlert('ยังไม่มีบัญชีที่บันทึกไว้ในเครื่องนี้ กด Sign up เพื่อสมัครได้เลย');
+      } else {
+        showAuthAlert('บัญชีที่บันทึกไว้: ' + names.join(', '), 'success');
+      }
+    }
+
+    function enterApp(user, saveSession = true) {
+      if (saveSession) {
+        localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(user));
+      }
+
+      document.getElementById('auth-view').classList.add('hidden');
+      document.getElementById('app-view').classList.remove('hidden');
+
+      const initial = (user.display || user.username).charAt(0).toUpperCase();
+      document.getElementById('navAvatarInitial').textContent = initial;
+      document.getElementById('sideAvatarInitial').textContent = initial;
+      document.getElementById('profileBigInitial').textContent = initial;
+
+      document.getElementById('navUsername').textContent = user.username;
+      document.getElementById('sideDisplayName').textContent = user.display || user.username;
+      document.getElementById('sideHandle').textContent = '@' + user.username.toLowerCase();
+      document.getElementById('profileDisplay').textContent = user.display || user.username;
+      document.getElementById('profileUsername').textContent = '@' + user.username.toLowerCase();
+      document.getElementById('userBioInput').value = user.bio || '';
+
+      updateVerifyUI(!!user.verified);
+
+      // เปิดแท็บล่าสุดที่บันทึกไว้
+      const lastTab = localStorage.getItem(STORAGE_KEYS.ACTIVE_TAB) || 'home';
+      navigateTab(lastTab);
+    }
+
+    function logoutUser() {
+      localStorage.removeItem(STORAGE_KEYS.SESSION);
+      document.getElementById('app-view').classList.add('hidden');
+      document.getElementById('auth-view').classList.remove('hidden');
+      document.getElementById('loginPassword').value = '';
+    }
+
+    // 5. การอัปเดตและบันทึกข้อมูลย่อยในหน้าหลัก
+    function verifyUserAccount() {
+      const session = JSON.parse(localStorage.getItem(STORAGE_KEYS.SESSION) || 'null');
+      if (!session) return;
+
+      session.verified = true;
+      localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(session));
+
+      const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '{}');
+      if (users[session.username.toLowerCase()]) {
+        users[session.username.toLowerCase()].verified = true;
+        localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+      }
+
+      updateVerifyUI(true);
+    }
+
+    function updateVerifyUI(isVerified) {
+      const badge = document.getElementById('verifyBadge');
+      const desc = document.getElementById('accountSetupDesc');
+      const btn = document.getElementById('unlockBtn');
+
+      if (isVerified) {
+        badge.textContent = 'ตรวจสอบแล้ว';
+        badge.className = 'inline-block mt-1 px-2 py-0.5 text-[10px] font-semibold rounded bg-green-100 text-green-700';
+        desc.textContent = 'บัญชีของคุณได้รับการตรวจสอบเรียบร้อยแล้ว สามารถใช้งานฟีเจอร์ทั้งหมดได้';
+        btn.textContent = 'ปลดล็อคแล้ว ✓';
+        btn.disabled = true;
+        btn.className = 'bg-green-100 text-green-700 font-semibold text-xs px-4 py-2 rounded-lg cursor-default';
+      } else {
+        badge.textContent = 'ไม่ได้ตรวจสอบ';
+        badge.className = 'inline-block mt-1 px-2 py-0.5 text-[10px] font-semibold rounded bg-zinc-200 text-zinc-600';
+      }
+    }
+
+    function saveUserBio(text) {
+      const session = JSON.parse(localStorage.getItem(STORAGE_KEYS.SESSION) || 'null');
+      if (!session) return;
+
+      session.bio = text;
+      localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(session));
+
+      const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '{}');
+      if (users[session.username.toLowerCase()]) {
+        users[session.username.toLowerCase()].bio = text;
+        localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+      }
+    }
+
+    function saveDraftSearch(val) {
+      localStorage.setItem(STORAGE_KEYS.DRAFT_SEARCH, val);
+    }
+
+    function navigateTab(tabName) {
+      localStorage.setItem(STORAGE_KEYS.ACTIVE_TAB, tabName);
+
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.side-link').forEach(btn => {
+        btn.classList.remove('bg-zinc-100', 'text-black', 'font-semibold');
+      });
+
+      const activeBtn = document.querySelector(`.side-link[data-tab="${tabName}"]`);
+      if (activeBtn) {
+        activeBtn.classList.add('bg-zinc-100', 'text-black', 'font-semibold');
+      }
+
+      if (tabName === 'home' || tabName === 'profile' || tabName === 'messages') {
+        document.getElementById('tab-' + tabName).classList.remove('hidden');
+      } else {
+        const titles = {
+          plus: 'BLIOX Plus',
+          friends: 'เพื่อน',
+          avatar: 'อวาตาร์',
+          inventory: 'คลังไอเท็ม',
+          trade: 'การแลกเปลี่ยน',
+          groups: 'ชุมชน',
+          blog: 'ห้องข่าว',
+          charts: 'อันดับ',
+          marketplace: 'มาร์เก็ตเพลส',
+          create: 'สร้างสรรค์',
+          currency: 'Bliox'
+        };
+        document.getElementById('genericTabTitle').textContent = titles[tabName] || 'หน้าหลัก';
+        document.getElementById('tab-generic').classList.remove('hidden');
+      }
+    }
+
+    function populateDateSelects() {
+      const daySel = document.getElementById('birthDay');
+      daySel.innerHTML = '<option value="" disabled selected>Day</option>';
+      for (let d = 1; d <= 31; d++) daySel.innerHTML += `<option value="${d}">${d}</option>`;
+
+      const yearSel = document.getElementById('birthYear');
+      yearSel.innerHTML = '<option value="" disabled selected>Year</option>';
+      for (let y = 2016; y >= 1980; y--) yearSel.innerHTML += `<option value="${y}">${y}</option>`;
+    }
+
+    // 6. วาดฉาก Classic BLIOX เริ่มต้นลง Canvas
+    function drawClassicScene() {
+      const canvas = document.getElementById('classicCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+
+      // ท้องฟ้าคลาสสิก
+      const sky = ctx.createLinearGradient(0, 0, 0, h * 0.65);
+      sky.addColorStop(0, '#5a9be8');
+      sky.addColorStop(1, '#b5d6fa');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, w, h);
+
+      // ก้อนเมฆบล็อกเหลี่ยม
+      ctx.fillStyle = 'rgba(255,255,255,0.88)';
+      ctx.fillRect(720, 85, 150, 36);
+      ctx.fillRect(750, 62, 85, 30);
+
+      // พื้นหญ้าพร้อม Studs
+      ctx.fillStyle = '#3b8c40';
+      ctx.fillRect(0, h * 0.54, w, h * 0.46);
+      ctx.fillStyle = '#4ba350';
+      for (let y = h * 0.56; y < h; y += 22) {
+        for (let x = 0; x < w; x += 28) {
+          ctx.fillRect(x + ((y % 44 === 0) ? 14 : 0), y, 16, 8);
+        }
+      }
+
+      // แผ่นฐาน Spawn สีเทากลางฉาก
+      ctx.fillStyle = '#c2c6cc';
+      ctx.beginPath();
+      ctx.moveTo(470, 475);
+      ctx.lineTo(880, 475);
+      ctx.lineTo(980, 630);
+      ctx.lineTo(370, 630);
+      ctx.closePath();
+      ctx.fill();
+
+      // ปราสาทอิฐฝั่งขวา
+      ctx.fillStyle = '#80848b';
+      ctx.fillRect(870, 275, 165, 140);
+      for (let bx = 870; bx < 1035; bx += 32) {
+        ctx.fillRect(bx, 255, 18, 22);
+      }
+
+      // สะพานอิฐโค้งตรงกลาง
+      ctx.fillStyle = '#8b5a3c';
+      ctx.fillRect(580, 355, 220, 60);
+      ctx.fillStyle = '#3b8c40';
+      ctx.beginPath();
+      ctx.arc(690, 415, 55, Math.PI, 0);
+      ctx.fill();
+
+      // ตัวละคร Noob หมวกแดง
+      const nx = 600, ny = 370;
+      ctx.fillStyle = '#699c3c';
+      ctx.fillRect(nx + 18, ny + 95, 24, 52);
+      ctx.fillRect(nx + 44, ny + 95, 24, 52);
+      ctx.fillStyle = '#1d63b8';
+      ctx.fillRect(nx + 18, ny + 42, 50, 53);
+      ctx.fillStyle = '#f5cd30';
+      ctx.fillRect(nx - 4, ny + 42, 20, 50);
+      ctx.fillRect(nx + 70, ny + 42, 20, 50);
+      ctx.fillRect(nx + 25, ny + 6, 36, 34);
+      ctx.fillStyle = '#c4281c';
+      ctx.fillRect(nx + 23, ny, 40, 10);
+      ctx.fillRect(nx + 23, ny + 7, 48, 5);
+
+      // ตัวละคร Bacon Hair เสื้อดำยืนคู่กัน
+      const bx = 760, by = 365;
+      ctx.fillStyle = '#1e3a5f';
+      ctx.fillRect(bx + 18, by + 95, 22, 50);
+      ctx.fillRect(bx + 42, by + 95, 22, 50);
+      ctx.fillStyle = '#18181b';
+      ctx.fillRect(bx + 16, by + 42, 50, 53);
+      ctx.fillStyle = '#2563eb';
+      ctx.fillRect(bx + 32, by + 42, 18, 53);
+      ctx.fillStyle = '#f4f4f5';
+      ctx.fillRect(bx - 2, by + 42, 18, 48);
+      ctx.fillRect(bx + 66, by + 42, 18, 48);
+      ctx.fillRect(bx + 24, by + 8, 34, 32);
+      ctx.fillStyle = '#78350f';
+      ctx.fillRect(bx + 20, by, 42, 14);
+
+      // แถบ Player List มุมขวาบน
+      ctx.fillStyle = 'rgba(20, 25, 30, 0.72)';
+      ctx.fillRect(w - 205, 56, 185, 130);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 13px Inter, sans-serif';
+      ctx.fillText('Player List', w - 190, 76);
+      ctx.font = '12px Inter, sans-serif';
+      ctx.fillStyle = '#fde047';
+      ctx.fillText('Builderman          60', w - 190, 98);
+      ctx.fillStyle = '#e4e4e7';
+      ctx.fillText('Player123              0', w - 190, 118);
+      ctx.fillText('Guest 4402            0', w - 190, 138);
+      ctx.fillText('BLIOX_User           1', w - 190, 158);
+    }
+  </script>
+</body>
+</html>
