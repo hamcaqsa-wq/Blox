@@ -93,8 +93,9 @@
           <form id="loginForm" class="space-y-4">
             <div>
               <label class="block text-xs font-semibold text-zinc-200 mb-1.5">Username</label>
-              <input type="text" id="loginUsername" placeholder="Enter your username" required
-                class="w-full bg-[#18181c] border border-[#2e2e34] rounded-lg px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition">
+              <input type="text" id="regUsername" oninput="checkDuplicateUsername(this.value)" placeholder="Don't use your real name" required minlength="3"
+                class="w-full bg-[#18181c] border border-[#2e2e34] rounded-lg px-3.5 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-blue-500 transition">
+              <p id="usernameStatus" class="hidden text-[11px] mt-1"></p>
             </div>
 
             <div>
@@ -325,9 +326,6 @@
             <div class="min-w-0 flex-1">
               <div id="sideDisplayName" class="text-sm font-bold text-zinc-900 truncate">BLIOX_User</div>
               <div id="sideHandle" class="text-xs text-zinc-500 truncate">@bliox_user</div>
-              <span id="verifyBadge" class="inline-block mt-1 px-2 py-0.5 text-[10px] font-semibold rounded bg-zinc-200 text-zinc-600">
-                ไม่ได้ตรวจสอบ
-              </span>
             </div>
           </div>
 
@@ -377,24 +375,6 @@
         <!-- แท็บ: หน้าหลัก -->
         <div id="tab-home" class="tab-content space-y-6">
           <h1 class="text-2xl font-extrabold text-zinc-900">หน้าหลัก</h1>
-
-          <!-- การ์ดตั้งค่าบัญชีของคุณ (ตามภาพต้นฉบับ) -->
-          <div id="accountSetupCard" class="bg-white border border-zinc-200 rounded-xl p-5 shadow-xs">
-            <div class="flex items-center gap-2 font-bold text-zinc-900 text-base mb-1.5">
-              <svg class="w-4 h-4 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-              </svg>
-              <span>ตั้งค่าบัญชีของคุณ</span>
-            </div>
-            <p class="text-sm text-zinc-600 mb-4" id="accountSetupDesc">
-              ตรวจสอบอายุเพื่อปลดล็อคแชทและฟีเจอร์เพิ่มเติม
-            </p>
-            <button id="unlockBtn" onclick="verifyUserAccount()"
-              class="bg-zinc-200 hover:bg-zinc-300 text-zinc-800 font-semibold text-xs px-4 py-2 rounded-lg transition">
-              ปลดล็อค
-            </button>
-          </div>
 
           <!-- กล่องสถานะการบันทึกข้อมูลอัตโนมัติ -->
           <div class="bg-white border border-zinc-200 rounded-xl p-5">
@@ -580,11 +560,48 @@
         document.getElementById('signup-box').classList.remove('hidden');
         document.getElementById('toSignupLink').classList.add('hidden');
         document.getElementById('toLoginLink').classList.remove('hidden');
+        checkDuplicateUsername(document.getElementById('regUsername').value);
       } else {
         document.getElementById('signup-box').classList.add('hidden');
         document.getElementById('login-box').classList.remove('hidden');
         document.getElementById('toLoginLink').classList.add('hidden');
         document.getElementById('toSignupLink').classList.remove('hidden');
+      }
+    }
+
+    // ตรวจสอบชื่อซ้ำทันทีขณะพิมพ์ (ไม่สนตัวพิมพ์เล็ก-ใหญ่ และตัดช่องว่าง)
+    function checkDuplicateUsername(rawName) {
+      const statusEl = document.getElementById('usernameStatus');
+      const inputEl = document.getElementById('regUsername');
+      const cleanName = rawName.trim().toLowerCase();
+
+      if (!cleanName) {
+        statusEl.classList.add('hidden');
+        inputEl.classList.remove('border-red-500', 'border-green-500');
+        return false;
+      }
+
+      const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '{}');
+      const reservedNames = ['admin', 'system', 'bliox', 'builderman', 'moderator'];
+      const isTaken = Boolean(users[cleanName]) || reservedNames.includes(cleanName);
+
+      statusEl.classList.remove('hidden');
+      if (isTaken) {
+        statusEl.textContent = '❌ ชื่อนี้มีคนใช้แล้ว กรุณาเปลี่ยนชื่อใหม่';
+        statusEl.className = 'text-[11px] mt-1 text-red-400 font-medium';
+        inputEl.classList.remove('border-green-500');
+        inputEl.classList.add('border-red-500');
+        return true;
+      } else if (cleanName.length >= 3) {
+        statusEl.textContent = '✓ สามารถใช้ชื่อนี้ได้';
+        statusEl.className = 'text-[11px] mt-1 text-green-400 font-medium';
+        inputEl.classList.remove('border-red-500');
+        inputEl.classList.add('border-green-500');
+        return false;
+      } else {
+        statusEl.classList.add('hidden');
+        inputEl.classList.remove('border-red-500', 'border-green-500');
+        return false;
       }
     }
 
@@ -609,6 +626,11 @@
       const password = document.getElementById('regPassword').value;
       const confirm = document.getElementById('regConfirm').value;
 
+      if (checkDuplicateUsername(username)) {
+        showAuthAlert('ไม่สามารถสมัครได้: ชื่อผู้ใช้นี้ซ้ำกับบัญชีที่มีอยู่แล้ว');
+        return;
+      }
+
       if (password !== confirm) {
         showAuthAlert('รหัสผ่านทั้งสองช่องไม่ตรงกัน');
         return;
@@ -624,7 +646,6 @@
         username,
         display,
         password,
-        verified: false,
         bio: ''
       };
 
@@ -685,8 +706,6 @@
       document.getElementById('profileUsername').textContent = '@' + user.username.toLowerCase();
       document.getElementById('userBioInput').value = user.bio || '';
 
-      updateVerifyUI(!!user.verified);
-
       // เปิดแท็บล่าสุดที่บันทึกไว้
       const lastTab = localStorage.getItem(STORAGE_KEYS.ACTIVE_TAB) || 'home';
       navigateTab(lastTab);
@@ -700,40 +719,6 @@
     }
 
     // 5. การอัปเดตและบันทึกข้อมูลย่อยในหน้าหลัก
-    function verifyUserAccount() {
-      const session = JSON.parse(localStorage.getItem(STORAGE_KEYS.SESSION) || 'null');
-      if (!session) return;
-
-      session.verified = true;
-      localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(session));
-
-      const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '{}');
-      if (users[session.username.toLowerCase()]) {
-        users[session.username.toLowerCase()].verified = true;
-        localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
-      }
-
-      updateVerifyUI(true);
-    }
-
-    function updateVerifyUI(isVerified) {
-      const badge = document.getElementById('verifyBadge');
-      const desc = document.getElementById('accountSetupDesc');
-      const btn = document.getElementById('unlockBtn');
-
-      if (isVerified) {
-        badge.textContent = 'ตรวจสอบแล้ว';
-        badge.className = 'inline-block mt-1 px-2 py-0.5 text-[10px] font-semibold rounded bg-green-100 text-green-700';
-        desc.textContent = 'บัญชีของคุณได้รับการตรวจสอบเรียบร้อยแล้ว สามารถใช้งานฟีเจอร์ทั้งหมดได้';
-        btn.textContent = 'ปลดล็อคแล้ว ✓';
-        btn.disabled = true;
-        btn.className = 'bg-green-100 text-green-700 font-semibold text-xs px-4 py-2 rounded-lg cursor-default';
-      } else {
-        badge.textContent = 'ไม่ได้ตรวจสอบ';
-        badge.className = 'inline-block mt-1 px-2 py-0.5 text-[10px] font-semibold rounded bg-zinc-200 text-zinc-600';
-      }
-    }
-
     function saveUserBio(text) {
       const session = JSON.parse(localStorage.getItem(STORAGE_KEYS.SESSION) || 'null');
       if (!session) return;
