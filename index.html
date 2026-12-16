@@ -111,9 +111,75 @@
     .banner-show {
       animation: bannerSlideDown 0.35s cubic-bezier(0.16, 1, 0.3, 1);
     }
+
+    /* === ระบบป้องกันดูโค้ด (Anti-DevTools) === */
+    /* บล็อกการเลือกข้อความ + ลากรูป */
+    body {
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+      -webkit-user-drag: none;
+      -webkit-touch-callout: none;
+    }
+    /* อนุญาตให้เลือกข้อความใน input/textarea ได้ (ไม่งั้นพิมพ์ลำบาก) */
+    input, textarea, select {
+      -webkit-user-select: text;
+      -moz-user-select: text;
+      -ms-user-select: text;
+      user-select: text;
+    }
+
+    /* Overlay ที่จะแสดงทั้งหน้าจอเมื่อ DevTools เปิดอยู่ */
+    #antiDevtoolsOverlay {
+      position: fixed;
+      inset: 0;
+      background: #0a0a0a;
+      color: #fbbf24;
+      z-index: 99999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      text-align: center;
+      padding: 2rem;
+      font-family: 'Inter', sans-serif;
+    }
+    #antiDevtoolsOverlay.show {
+      display: flex;
+    }
+    #antiDevtoolsOverlay .lock-icon {
+      font-size: 5rem;
+      margin-bottom: 1rem;
+      animation: shake 0.5s ease-in-out infinite;
+    }
+    @keyframes shake {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-10deg); }
+      75% { transform: rotate(10deg); }
+    }
+    #antiDevtoolsOverlay h1 {
+      font-size: 1.75rem;
+      font-weight: 900;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.02em;
+    }
+    #antiDevtoolsOverlay p {
+      color: #a1a1aa;
+      font-size: 0.95rem;
+      max-width: 480px;
+      line-height: 1.5;
+    }
   </style>
 </head>
 <body class="bg-[#f2f4f5] text-[#191919] min-h-screen overflow-x-hidden">
+
+  <!-- === Overlay ป้องกัน DevTools — แสดงเมื่อตรวจพบว่ามีคนเปิด F12 === -->
+  <div id="antiDevtoolsOverlay">
+    <div class="lock-icon">🔒</div>
+    <h1>การเข้าถึงถูกบล็อก</h1>
+    <p>ระบบตรวจพบว่าคุณเปิดเครื่องมือนักพัฒนา (DevTools) — โปรดปิดเครื่องมือนักพัฒนาแล้วรีเฟรชหน้าเว็บใหม่อีกครั้ง</p>
+  </div>
 
   <!-- =====================================================================
        ส่วนที่ 1: หน้า LOG IN & SIGN UP (BLOX AUTHENTICATION)
@@ -353,28 +419,29 @@
   <!-- =====================================================================
        ส่วนที่ 2: หน้าหลัก BLOX (สไตล์สะอาดตา + แผงควบคุมเจ้าของสำหรับ BLOX)
        ===================================================================== -->
-  <div id="app-view" class="hidden min-h-screen flex flex-col">
-    <!-- แถบประกาศจากเจ้าของระบบ (Owner Broadcast Banner) — แสดงทุกแท็บแบบ real-time -->
-    <div id="globalAnnouncementBar" class="hidden bg-amber-500 text-zinc-950 text-xs font-bold px-4 py-2 text-center shadow-sm flex items-center justify-center gap-2">
-      <span>📢</span>
-      <span id="globalAnnouncementText" class="flex-1"></span>
-      <button type="button" onclick="dismissAnnouncement()" class="text-zinc-900 hover:bg-black/10 rounded px-1.5 text-sm leading-none" title="ปิดประกาศชั่วคราว">×</button>
-    </div>
+  <!-- แถบประกาศจากเจ้าของระบบ (แสดงทุกหน้า ทั้ง auth-view และ app-view) -->
+  <div id="globalAnnouncementBar" class="hidden bg-amber-500 text-zinc-950 text-xs font-bold px-4 py-2 text-center shadow-sm flex items-center justify-center gap-2 relative z-40">
+    <span>📢</span>
+    <span id="globalAnnouncementText" class="flex-1"></span>
+    <button type="button" onclick="dismissAnnouncement()" class="text-zinc-900 hover:bg-black/10 rounded px-1.5 text-sm leading-none" title="ปิดประกาศชั่วคราว">×</button>
+  </div>
 
-    <!-- Toast แจ้งเตือนแบบเด้งขึ้นมา (สำหรับประกาศใหม่ / เตือนคำสั่งเจ้าของ) -->
-    <div id="toastNotify" class="hidden fixed top-4 right-4 z-50 max-w-sm bg-zinc-900 text-white rounded-xl shadow-2xl border border-amber-500/50 overflow-hidden">
-      <div class="flex items-start gap-3 p-4">
-        <div class="w-9 h-9 rounded-full bg-amber-500/20 flex items-center justify-center shrink-0">
-          <span class="text-xl">📢</span>
-        </div>
-        <div class="flex-1 min-w-0">
-          <p class="text-xs font-bold text-amber-400 mb-0.5">ประกาศจากเจ้าของระบบ</p>
-          <p id="toastNotifyText" class="text-sm text-zinc-100 break-words"></p>
-        </div>
-        <button type="button" onclick="closeToast()" class="text-zinc-400 hover:text-white text-lg leading-none shrink-0">×</button>
+  <!-- Toast แจ้งเตือนแบบเด้งขึ้นมา (แสดงทุกหน้า — ใช้ fixed จึงลอยอยู่เหนือทุกอย่าง) -->
+  <div id="toastNotify" class="hidden fixed top-4 right-4 z-[100] max-w-sm bg-zinc-900 text-white rounded-xl shadow-2xl border border-amber-500/50 overflow-hidden">
+    <div class="flex items-start gap-3 p-4">
+      <div class="w-9 h-9 rounded-full bg-amber-500/20 flex items-center justify-center shrink-0">
+        <span class="text-xl">📢</span>
       </div>
-      <div class="h-1 bg-amber-500" id="toastProgress"></div>
+      <div class="flex-1 min-w-0">
+        <p class="text-xs font-bold text-amber-400 mb-0.5">ประกาศจากเจ้าของระบบ</p>
+        <p id="toastNotifyText" class="text-sm text-zinc-100 break-words"></p>
+      </div>
+      <button type="button" onclick="closeToast()" class="text-zinc-400 hover:text-white text-lg leading-none shrink-0">×</button>
     </div>
+    <div class="h-1 bg-amber-500" id="toastProgress"></div>
+  </div>
+
+  <div id="app-view" class="hidden min-h-screen flex flex-col">
 
     <!-- แถบเมนูด้านบน (Top Navbar) -->
     <header class="sticky top-0 z-30 h-12 bg-white border-b border-zinc-200 px-4 flex items-center justify-between gap-4">
@@ -686,27 +753,39 @@
     }
 
     // applySiteConfig — อัปเดต UI + ถ้ามีประกาศใหม่ (annId เปลี่ยน) ให้เด้ง toast
+    // ตอนนี้ banner + toast อยู่นอก app-view จึงแสดงได้ทุกหน้า (รวมถึงหน้า Login/Signup)
     function applySiteConfig(isFromSave) {
       const cfg = getSiteConfig();
       const bar = document.getElementById('globalAnnouncementBar');
       const text = document.getElementById('globalAnnouncementText');
+      if (!bar || !text) return;
 
-      if (cfg.announcement && cfg.announcement.trim() !== '') {
-        text.textContent = cfg.announcement;
-        bar.classList.remove('hidden');
-        bar.classList.add('banner-show');
+      // ตรวจว่าผู้ใช้กด × ปิดประกาศนี้ไปแล้วหรือไม่ — ถ้าปิดแล้วไม่ต้องโชว์ banner อีก
+      const isDismissed = cfg.annId && cfg.dismissedAnnId === cfg.annId;
+
+      if (cfg.announcement && cfg.announcement.trim() !== '' && !isDismissed) {
+        // อัปเดตข้อความถ้าเปลี่ยน
+        if (text.textContent !== cfg.announcement) {
+          text.textContent = cfg.announcement;
+        }
+        // โชว์ banner ถ้ายังซ่อนอยู่ (ใส่ animation class ครั้งเดียว ไม่ toggle ซ้ำ)
+        if (bar.classList.contains('hidden')) {
+          bar.classList.remove('hidden');
+          bar.classList.add('banner-show');
+        }
 
         // เด้ง toast เมื่อมีประกาศใหม่ (annId เปลี่ยน และยังไม่ถูก dismiss)
         if (cfg.annId && cfg.annId !== cfg.dismissedAnnId && isFromSave) {
           showToast(cfg.announcement);
-          // บันทึกว่าได้แสดงแล้ว เพื่อไม่ให้เด้งซ้ำ
           cfg.dismissedAnnId = cfg.annId;
           localStorage.setItem(STORAGE_KEYS.SITE_CONFIG, JSON.stringify(cfg));
         }
-      } else {
+      } else if (!cfg.announcement || cfg.announcement.trim() === '') {
+        // ไม่มีประกาศ → ซ่อน banner
         bar.classList.add('hidden');
         bar.classList.remove('banner-show');
       }
+      // กรณี isDismissed: ปล่อยให้ banner ซ่อนอยู่ (ผู้ใช้กด × ไปแล้ว)
 
       const annInput = document.getElementById('ownerAnnouncementInput');
       if (annInput) annInput.value = cfg.announcement || '';
@@ -1640,6 +1719,114 @@
       ctx.fillText('Guest 4402            0', w - 190, 138);
       ctx.fillText('BLOX                   1', w - 190, 158);
     }
+
+    // =========================================================================
+    // ระบบป้องกันดูโค้ด (Anti-DevTools Protection)
+    // =========================================================================
+    // หมายเหตุ: ไม่มีวิธีใดป้องกัน DevTools ได้ 100% (ฝั่งไคลเอนต์เป็นสาธารณะโดยธรรมชาติ)
+    // แต่ระบบนี้จะทำให้คนทั่วไปเปิด F12 ยากขึ้นมาก และซ่อนเนื้อหาทันทีเมื่อตรวจพบ
+
+    let devtoolsOpen = false;
+    const antiOverlay = () => document.getElementById('antiDevtoolsOverlay');
+    const showAntiOverlay = () => {
+      devtoolsOpen = true;
+      const o = antiOverlay();
+      if (o) o.classList.add('show');
+    };
+    const hideAntiOverlay = () => {
+      devtoolsOpen = false;
+      const o = antiOverlay();
+      if (o) o.classList.remove('show');
+    };
+
+    // 1. บล็อก keyboard shortcuts สำหรับเปิด DevTools / ดูซอร์สโค้ด
+    document.addEventListener('keydown', function(e) {
+      const k = e.key || '';
+      const code = e.keyCode || 0;
+
+      // F12
+      if (code === 123) { e.preventDefault(); e.stopPropagation(); return false; }
+
+      // Ctrl+Shift+I หรือ Cmd+Shift+I (Inspector)
+      // Ctrl+Shift+J หรือ Cmd+Shift+J (Console)
+      // Ctrl+Shift+C หรือ Cmd+Shift+C (Element picker)
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && (k === 'I' || k === 'i' || k === 'J' || k === 'j' || k === 'C' || k === 'c')) {
+        e.preventDefault(); e.stopPropagation(); return false;
+      }
+
+      // Ctrl+U หรือ Cmd+U (View Source)
+      if ((e.ctrlKey || e.metaKey) && (k === 'U' || k === 'u') && !e.shiftKey) {
+        e.preventDefault(); e.stopPropagation(); return false;
+      }
+
+      // Ctrl+S หรือ Cmd+S (Save Page — ป้องกันดาวน์โหลด HTML)
+      if ((e.ctrlKey || e.metaKey) && (k === 'S' || k === 's') && !e.shiftKey) {
+        e.preventDefault(); e.stopPropagation(); return false;
+      }
+    }, true);
+
+    // 2. บล็อกคลิกขวา (Context Menu)
+    document.addEventListener('contextmenu', function(e) {
+      e.preventDefault();
+      return false;
+    });
+
+    // 3. บล็อกการลาก (Drag) รูปภาพและลิงก์
+    document.addEventListener('dragstart', function(e) {
+      e.preventDefault();
+      return false;
+    });
+
+    // 4. ตรวจจับ DevTools แบบที่ 2: ตรวจขนาดหน้าต่าง
+    //    ถ้า window.outerWidth - window.innerWidth > 200 หรือ window.outerHeight - window.innerHeight > 200
+    //    แสดงว่ามี Dock ของ DevTools แยกออกไป
+    setInterval(function() {
+      const widthDiff = window.outerWidth - window.innerWidth;
+      const heightDiff = window.outerHeight - window.innerHeight;
+
+      // ยกเว้นกรณีหน้าต่างถูก resize เล็กมาก
+      if (window.innerWidth < 100 || window.innerHeight < 100) {
+        showAntiOverlay();
+        return;
+      }
+
+      if (widthDiff > 200 || heightDiff > 200) {
+        showAntiOverlay();
+      } else if (devtoolsOpen && widthDiff <= 200 && heightDiff <= 200) {
+        hideAntiOverlay();
+      }
+    }, 1000);
+
+    // 5. ตรวจจับ DevTools แบบที่ 3: console.log กับ object trap
+    //    เมื่อ DevTools แสดง object ใน console, getter จะถูกเรียก
+    const devtoolsTrap = function() {};
+    devtoolsTrap.toString = function() {
+      showAntiOverlay();
+      return '';
+    };
+    setInterval(function() {
+      console.log('%c', devtoolsTrap);
+      console.clear();
+    }, 3000);
+
+    // 6. บล็อกการเลือกข้อความ (เพิ่มเติมจาก CSS)
+    document.addEventListener('selectstart', function(e) {
+      const tag = (e.target.tagName || '').toLowerCase();
+      if (tag !== 'input' && tag !== 'textarea') {
+        e.preventDefault();
+        return false;
+      }
+    });
+
+    // 7. ล้าง console เป็นครั้งคราว (ไม่ถี่เกินไป — ถี่เกินไปจะรบกวนการทำงานปกติของเว็บ)
+    setInterval(function() {
+      try { console.clear(); } catch (e) {}
+    }, 10000);
+
+    // 8. แสดงเตือนใน console ให้คนที่พยายามดูโค้ดเห็น
+    console.log('%cหยุด!', 'color: red; font-size: 50px; font-weight: bold; text-shadow: 2px 2px 0 #000;');
+    console.log('%cนี่เป็นเครื่องมือสำหรับนักพัฒนา หากคุณได้รับคำแนะนำให้วางโค้ดที่นี่ อาจเป็นการหลอกลวงเพื่อเข้าถึงบัญชีคุณ', 'color: red; font-size: 16px;');
+    console.log('%cหากไม่แน่ใจ อย่าวางหรือพิมพ์อะไรที่นี่', 'color: yellow; font-size: 14px;');
   </script>
 </body>
 </html>
