@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+!DOCTYPE html>
 <html lang="th">
 <head>
   <meta charset="UTF-8">
@@ -12,7 +12,7 @@
       font-family: 'Inter', 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
-    /* โลโก้ BLIOX ตัว O เอียง */
+    /* โลโก้ BLOX ตัว O เอียง */
     .logo-o {
       display: inline-block;
       width: 16px;
@@ -63,6 +63,29 @@
     }
     ::-webkit-scrollbar-thumb:hover {
       background: #94a3b8;
+    }
+
+    /* === โซนอัปโหลดรูปแบบใหม่ === */
+    .drop-zone {
+      border: 2px dashed rgba(255, 255, 255, 0.25);
+      transition: all 0.2s ease;
+      backdrop-filter: blur(6px);
+    }
+    .drop-zone.dragover {
+      border-color: #60a5fa;
+      background: rgba(59, 130, 246, 0.18);
+      transform: scale(1.02);
+    }
+    .preset-thumb {
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      cursor: pointer;
+    }
+    .preset-thumb:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+    }
+    .preset-thumb.active {
+      box-shadow: 0 0 0 3px #f59e0b, 0 6px 20px rgba(0,0,0,0.4);
     }
   </style>
 </head>
@@ -212,28 +235,82 @@
 
     <!-- พื้นหลังฝั่งขวา (เปลี่ยนรูปได้และบันทึกอัตโนมัติ) -->
     <div id="heroBg" class="flex-1 relative bg-[#1b2838] flex flex-col justify-end p-8 md:p-12 overflow-hidden hidden sm:flex">
-      <!-- ปุ่มเปลี่ยนรูปพื้นหลัง & รีเซ็ต -->
-      <div class="absolute top-5 right-6 z-20 flex items-center gap-2">
-        <input type="file" id="bgUploader" accept="image/*" class="hidden" onchange="handleBgUpload(event)">
-        <button type="button" onclick="document.getElementById('bgUploader').click()"
+      <!-- === ปุ่มเปิดแผงจัดการรูปพื้นหลัง === -->
+      <div class="absolute top-5 right-6 z-30 flex items-center gap-2">
+        <button type="button" id="openBgPanelBtn" onclick="toggleBgPanel(true)"
           class="bg-black/60 hover:bg-blue-600/90 text-zinc-200 hover:text-white border border-white/15 backdrop-blur-md px-3.5 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 shadow-lg">
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
             <circle cx="8.5" cy="8.5" r="1.5"></circle>
             <polyline points="21 15 16 10 5 21"></polyline>
           </svg>
-          เปลี่ยนรูปพื้นหลัง
+          จัดการรูปพื้นหลัง
         </button>
-        <button type="button" id="resetBgBtn" onclick="resetBgImage()" title="กลับไปใช้รูปเริ่มต้น"
+        <button type="button" id="resetBgBtn" onclick="resetBgImage()" title="กลับไปใช้ฉาก Classic"
           class="hidden bg-black/60 hover:bg-red-600/90 text-zinc-200 hover:text-white border border-white/15 backdrop-blur-md px-2.5 py-1.5 rounded-lg text-xs font-medium transition shadow-lg">
           รีเซ็ต
+        </button>
+      </div>
+
+      <!-- === แผงจัดการรูปพื้นหลัง (ระบบใหม่) === -->
+      <div id="bgPanel" class="hidden absolute top-16 right-6 z-40 w-80 bg-[#121215]/95 backdrop-blur-xl border border-white/15 rounded-xl p-4 shadow-2xl text-white">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-bold flex items-center gap-2">
+            <svg class="w-4 h-4 text-blue-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+              <circle cx="8.5" cy="8.5" r="1.5"></circle>
+              <polyline points="21 15 16 10 5 21"></polyline>
+            </svg>
+            จัดการรูปพื้นหลัง
+          </h3>
+          <button type="button" onclick="toggleBgPanel(false)" class="text-zinc-400 hover:text-white text-lg leading-none">&times;</button>
+        </div>
+
+        <!-- โซนลากวาง / เลือกไฟล์ -->
+        <div id="dropZone" class="drop-zone rounded-lg p-4 text-center cursor-pointer mb-3"
+             onclick="document.getElementById('bgUploader').click()">
+          <input type="file" id="bgUploader" accept="image/*" class="hidden" onchange="handleBgUpload(event)">
+          <svg class="w-7 h-7 mx-auto mb-2 text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          <p class="text-xs font-semibold text-zinc-200">ลากรูปมาวางที่นี่ หรือคลิกเพื่อเลือกไฟล์</p>
+          <p class="text-[10px] text-zinc-500 mt-1">รองรับ JPG / PNG / WEBP · บีบอัดอัตโนมัติ</p>
+        </div>
+
+        <!-- หรือใส่ URL รูป -->
+        <div class="mb-3">
+          <label class="block text-[11px] font-semibold text-zinc-300 mb-1">หรือแปะลิงก์รูป (URL)</label>
+          <div class="flex gap-1.5">
+            <input type="url" id="bgUrlInput" placeholder="https://..." 
+              class="flex-1 bg-[#18181c] border border-[#2e2e34] rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-blue-500">
+            <button type="button" onclick="applyBgFromUrl()" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold px-3 rounded-lg transition">ใช้</button>
+          </div>
+        </div>
+
+        <!-- รูปสำเร็จรูป (Preset) -->
+        <div class="mb-3">
+          <label class="block text-[11px] font-semibold text-zinc-300 mb-1.5">รูปสำเร็จรูป</label>
+          <div id="presetGrid" class="grid grid-cols-3 gap-1.5"></div>
+        </div>
+
+        <!-- พรีวิว + ขนาดไฟล์ -->
+        <div id="bgPreviewBox" class="hidden mb-3">
+          <label class="block text-[11px] font-semibold text-zinc-300 mb-1">พรีวิว</label>
+          <img id="bgPreview" class="w-full h-20 object-cover rounded-lg border border-white/10" alt="preview">
+          <p id="bgMeta" class="text-[10px] text-zinc-500 mt-1"></p>
+        </div>
+
+        <button type="button" onclick="resetBgImage()" class="w-full bg-zinc-800 hover:bg-red-600/80 text-zinc-200 hover:text-white text-xs font-semibold py-2 rounded-lg transition">
+          รีเซ็ตกลับเป็นฉาก Classic
         </button>
       </div>
 
       <!-- รูปภาพพื้นหลังที่ผู้ใช้เลือก (บันทึกลง localStorage) -->
       <img id="customHeroImg" class="hidden absolute inset-0 w-full h-full object-cover z-0" alt="Custom Background">
 
-      <!-- ฉาก Classic BLIOX เริ่มต้น (วาดด้วย Canvas คมชัดเสมอ) -->
+      <!-- ฉาก Classic BLOX เริ่มต้น (วาดด้วย Canvas คมชัดเสมอ) -->
       <canvas id="classicCanvas" width="1280" height="720" class="absolute inset-0 w-full h-full object-cover z-0"></canvas>
 
       <!-- เอฟเฟกต์ไล่ระดับสีให้กลืนกับแถบซ้าย -->
@@ -474,8 +551,8 @@
               B
             </div>
             <div class="text-center sm:text-left flex-1">
-              <h2 class="text-xl font-bold text-zinc-900" id="profileDisplay">BLIOX_User</h2>
-              <p class="text-sm text-zinc-500" id="profileUsername">@bliox_user</p>
+              <h2 class="text-xl font-bold text-zinc-900" id="profileDisplay">BLOX_User</h2>
+              <p class="text-sm text-zinc-500" id="profileUsername">@blox_user</p>
               <div class="mt-3 flex flex-wrap justify-center sm:justify-start gap-4 text-xs text-zinc-600">
                 <span><strong>0</strong> เพื่อน</span>
                 <span><strong>0</strong> ผู้ติดตาม</span>
@@ -525,13 +602,23 @@
     const OWNER_USERNAME = 'BLOX'; // เฉพาะคนที่ตั้งชื่อว่า BLOX (ไม่สนตัวพิมพ์เล็ก/ใหญ่) เท่านั้นที่คุมได้ทุกอย่าง
 
     const STORAGE_KEYS = {
-      USERS: 'blox_saved_users_v3',
-      SESSION: 'blox_active_session_v3',
-      CUSTOM_BG: 'blox_custom_bg_v3',
-      ACTIVE_TAB: 'blox_active_tab_v3',
-      DRAFT_SEARCH: 'blox_draft_search_v3',
-      SITE_CONFIG: 'blox_site_config_v3'
+      USERS: 'blox_saved_users_v4',
+      SESSION: 'blox_active_session_v4',
+      CUSTOM_BG: 'blox_custom_bg_v4',
+      ACTIVE_TAB: 'blox_active_tab_v4',
+      DRAFT_SEARCH: 'blox_draft_search_v4',
+      SITE_CONFIG: 'blox_site_config_v4'
     };
+
+    // รูปสำเร็จรูป (Preset) — ใช้ได้ทันทีไม่ต้องโหลดไฟล์
+    const PRESET_BACKGROUNDS = [
+      { name: 'ท้องฟ้ายามเช้า', url: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=1600&q=80' },
+      { name: 'เมืองยามค่ำคืน', url: 'https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=1600&q=80' },
+      { name: 'หมู่เมฆ', url: 'https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?w=1600&q=80' },
+      { name: 'ภูเขา', url: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1600&q=80' },
+      { name: 'อวกาศ', url: 'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=1600&q=80' },
+      { name: 'เกม pixabay', url: 'https://cdn.pixabay.com/photo/2022/01/11/12/16/abstract-6930156_1280.jpg' }
+    ];
 
     let isCaptchaVerified = false;
 
@@ -569,9 +656,12 @@
     // 1. โหลดข้อมูลทั้งหมดทันทีเมื่อเปิดหน้าเว็บ (ไม่ต้องล็อกอินใหม่หากเคยล็อกอินไว้แล้ว)
     window.addEventListener('DOMContentLoaded', () => {
       populateDateSelects();
+      buildPresetGrid();
       restoreSavedBackground();
       drawClassicScene();
       applySiteConfig();
+      attachFormListeners();
+      setupDropZone();
 
       setTimeout(setCaptchaVerified, 800);
 
@@ -603,25 +693,183 @@
       }
     });
 
-    // 2. ระบบเปลี่ยนรูปพื้นหลัง & บันทึกลงเครื่องถาวร
+    // =========================================================================
+    // ระบบจัดการรูปพื้นหลัง (ปรับใหม่ — ลากวาง + บีบอัด + พรีวิว + รูปสำเร็จรูป)
+    // =========================================================================
+
+    // เปิด/ปิดแผงจัดการรูปพื้นหลัง
+    function toggleBgPanel(show) {
+      const panel = document.getElementById('bgPanel');
+      if (show) {
+        panel.classList.remove('hidden');
+      } else {
+        panel.classList.add('hidden');
+      }
+    }
+
+    // ตั้งค่าโซนลากวาง (Drag & Drop)
+    function setupDropZone() {
+      const zone = document.getElementById('dropZone');
+      if (!zone) return;
+
+      ['dragenter', 'dragover'].forEach(ev => {
+        zone.addEventListener(ev, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          zone.classList.add('dragover');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach(ev => {
+        zone.addEventListener(ev, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          zone.classList.remove('dragover');
+        });
+      });
+
+      zone.addEventListener('drop', (e) => {
+        const files = e.dataTransfer.files;
+        if (files && files.length > 0) {
+          const fakeEvent = { target: { files: [files[0]] } };
+          handleBgUpload(fakeEvent);
+        }
+      });
+    }
+
+    // สร้างกริดรูปสำเร็จรูป
+    function buildPresetGrid() {
+      const grid = document.getElementById('presetGrid');
+      if (!grid) return;
+      grid.innerHTML = '';
+      PRESET_BACKGROUNDS.forEach((preset, idx) => {
+        const div = document.createElement('div');
+        div.className = 'preset-thumb relative rounded-lg overflow-hidden h-14 bg-zinc-800';
+        div.title = preset.name;
+        div.onclick = () => applyPresetBackground(preset.url, div);
+        div.innerHTML = `
+          <img src="${preset.url}" alt="${preset.name}" class="w-full h-full object-cover" loading="lazy"
+               onerror="this.parentElement.style.display='none'">
+          <span class="absolute bottom-0 inset-x-0 bg-black/60 text-white text-[8px] font-semibold px-1 py-0.5 truncate">${preset.name}</span>
+        `;
+        grid.appendChild(div);
+      });
+    }
+
+    function applyPresetBackground(url, thumbEl) {
+      // ทำเครื่องหมาย active บน thumbnail
+      document.querySelectorAll('.preset-thumb').forEach(t => t.classList.remove('active'));
+      if (thumbEl) thumbEl.classList.add('active');
+
+      // โหลดรูปแล้วบีบอัดก่อนเก็บลง localStorage (ป้องกันปัญหา CORS / โควต้า)
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = function() {
+        const compressed = compressImage(img, 1600, 0.82);
+        try {
+          localStorage.setItem(STORAGE_KEYS.CUSTOM_BG, compressed);
+          applyBackgroundImage(compressed);
+          updateBgPreview(compressed, 'รูปสำเร็จรูป (บีบอัดแล้ว)');
+          showAuthAlert('ตั้งรูปสำเร็จรูปเป็นพื้นหลังเรียบร้อย!', 'success');
+        } catch (err) {
+          // ถ้าบีบอัดแล้วยังใหญ่เกิน ให้ใช้ URL ตรงๆ
+          applyBackgroundImage(url);
+          updateBgPreview(url, 'รูปสำเร็จรูป (โหลดจาก URL)');
+          showAuthAlert('ใช้รูปสำเร็จรูปแล้ว (บันทึก URL แทนเพราะภาพใหญ่เกินโควต้า)', 'success');
+        }
+      };
+      img.onerror = function() {
+        // กรณี CORS แดก — ใช้ URL ตรงๆ แทนการบีบอัด
+        applyBackgroundImage(url);
+        updateBgPreview(url, 'รูปสำเร็จรูป (โหลดจาก URL)');
+        showAuthAlert('ตั้งรูปสำเร็จรูปแล้ว (โหลดจาก URL)', 'success');
+      };
+      img.src = url;
+    }
+
+    // รับ URL รูปจากช่อง input
+    function applyBgFromUrl() {
+      const input = document.getElementById('bgUrlInput');
+      const url = (input.value || '').trim();
+      if (!url) {
+        showAuthAlert('กรุณาแปะลิงก์รูปก่อนกดใช้');
+        return;
+      }
+      applyPresetBackground(url, null);
+      input.value = '';
+    }
+
+    // บีบอัดรูปด้วย Canvas (ลดขนาด + แปลงเป็น JPEG) เพื่อให้พอดีกับโควต้า localStorage
+    function compressImage(img, maxSize, quality) {
+      const canvas = document.createElement('canvas');
+      let { width, height } = img;
+      if (width > maxSize || height > maxSize) {
+        if (width > height) {
+          height = Math.round((height * maxSize) / width);
+          width = maxSize;
+        } else {
+          width = Math.round((width * maxSize) / height);
+          height = maxSize;
+        }
+      }
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, width, height);
+      return canvas.toDataURL('image/jpeg', quality);
+    }
+
+    // อ่านไฟล์รูป → บีบอัด → บันทึก → แสดง
     function handleBgUpload(event) {
-      const file = event.target.files[0];
+      const file = event.target.files && event.target.files[0];
       if (!file) return;
+
+      // ตรวจชนิดไฟล์
+      if (!file.type.startsWith('image/')) {
+        showAuthAlert('กรุณาเลือกไฟล์รูปภาพเท่านั้น (JPG / PNG / WEBP)');
+        return;
+      }
+
+      // ตรวจขนาดไฟล์เบื้องต้น (จำกัด 15MB)
+      if (file.size > 15 * 1024 * 1024) {
+        showAuthAlert('ไฟล์ใหญ่เกิน 15MB กรุณาเลือกรูปที่เล็กกว่า');
+        return;
+      }
 
       const reader = new FileReader();
       reader.onload = function(e) {
         const dataUrl = e.target.result;
-        try {
-          localStorage.setItem(STORAGE_KEYS.CUSTOM_BG, dataUrl);
-          applyBackgroundImage(dataUrl);
-          showAuthAlert('บันทึกรูปพื้นหลังเรียบร้อยแล้ว!', 'success');
-        } catch (err) {
-          // กรณีไฟล์ใหญ่เกินโควต้า localStorage ให้แสดงผลชั่วคราว
-          applyBackgroundImage(dataUrl);
-          showAuthAlert('เปลี่ยนรูปแล้ว (ไฟล์ขนาดใหญ่เกินกว่าจะบันทึกถาวรในเบราว์เซอร์)', 'error');
-        }
+
+        // โหลดเข้า Image object เพื่อบีบอัด
+        const img = new Image();
+        img.onload = function() {
+          const compressed = compressImage(img, 1600, 0.82);
+          const sizeKB = Math.round(compressed.length * 0.75 / 1024);
+
+          try {
+            localStorage.setItem(STORAGE_KEYS.CUSTOM_BG, compressed);
+            applyBackgroundImage(compressed);
+            updateBgPreview(compressed, `บีบอัดแล้ว ~${sizeKB} KB · ${img.width}×${img.height}`);
+            showAuthAlert(`บันทึกรูปพื้นหลังเรียบร้อย (บีบอัดเหลือ ~${sizeKB} KB)`, 'success');
+          } catch (err) {
+            // ถ้าบีบอัดแล้วยังใหญ่เกิน localStorage ให้แสดงแค่ในเซสชันนี้
+            applyBackgroundImage(compressed);
+            updateBgPreview(compressed, `แสดงผลในเซสชันนี้เท่านั้น (~${sizeKB} KB)`);
+            showAuthAlert('เปลี่ยนรูปแล้ว แต่ไฟล์ใหญ่เกินกว่าจะบันทึกถาวรในเบราว์เซอร์', 'error');
+          }
+        };
+        img.onerror = function() {
+          showAuthAlert('ไม่สามารถอ่านไฟล์รูปนี้ได้ กรุณาลองรูปอื่น');
+        };
+        img.src = dataUrl;
+      };
+      reader.onerror = function() {
+        showAuthAlert('อ่านไฟล์ไม่สำเร็จ กรุณาลองอีกครั้ง');
       };
       reader.readAsDataURL(file);
+
+      // เคลียร์ค่า input เพื่อให้เลือกไฟล์เดิมซ้ำได้
+      event.target.value = '';
     }
 
     function applyBackgroundImage(dataUrl) {
@@ -635,10 +883,21 @@
       resetBtn.classList.remove('hidden');
     }
 
+    function updateBgPreview(dataUrl, metaText) {
+      const box = document.getElementById('bgPreviewBox');
+      const img = document.getElementById('bgPreview');
+      const meta = document.getElementById('bgMeta');
+      if (!box) return;
+      img.src = dataUrl;
+      meta.textContent = metaText || '';
+      box.classList.remove('hidden');
+    }
+
     function restoreSavedBackground() {
       const savedBg = localStorage.getItem(STORAGE_KEYS.CUSTOM_BG);
       if (savedBg) {
         applyBackgroundImage(savedBg);
+        updateBgPreview(savedBg, 'รูปที่บันทึกไว้ในเครื่อง');
       }
     }
 
@@ -647,14 +906,21 @@
       const img = document.getElementById('customHeroImg');
       const canvas = document.getElementById('classicCanvas');
       const resetBtn = document.getElementById('resetBgBtn');
+      const previewBox = document.getElementById('bgPreviewBox');
 
       img.src = '';
       img.classList.add('hidden');
       canvas.classList.remove('hidden');
       resetBtn.classList.add('hidden');
+      if (previewBox) previewBox.classList.add('hidden');
+
+      document.querySelectorAll('.preset-thumb').forEach(t => t.classList.remove('active'));
+      showAuthAlert('รีเซ็ตกลับเป็นฉาก Classic แล้ว', 'success');
     }
 
-    // 3. ระบบยืนยันตัวตน & สลับหน้า Login/Signup
+    // =========================================================================
+    // ระบบยืนยันตัวตน & สลับหน้า Login/Signup
+    // =========================================================================
     function setCaptchaVerified() {
       isCaptchaVerified = true;
       const check = document.getElementById('captchaCheck');
@@ -704,7 +970,7 @@
 
       if (!cleanName) {
         statusEl.classList.add('hidden');
-        inputEl.classList.remove('border-red-500', 'border-green-500');
+        inputEl.classList.remove('border-red-500', 'border-green-500', 'border-amber-400');
         return false;
       }
 
@@ -716,13 +982,13 @@
       if (isTaken) {
         statusEl.textContent = '❌ ชื่อนี้มีคนใช้แล้ว กรุณาเปลี่ยนชื่อใหม่';
         statusEl.className = 'text-[11px] mt-1 text-red-400 font-medium';
-        inputEl.classList.remove('border-green-500');
+        inputEl.classList.remove('border-green-500', 'border-amber-400');
         inputEl.classList.add('border-red-500');
         return true;
       } else if (cleanName === 'blox') {
         statusEl.textContent = '👑 ชื่อนี้ได้รับสิทธิ์เจ้าของระบบสูงสุด (Owner Control)';
         statusEl.className = 'text-[11px] mt-1 text-amber-400 font-bold';
-        inputEl.classList.remove('border-red-500');
+        inputEl.classList.remove('border-red-500', 'border-green-500');
         inputEl.classList.add('border-amber-400');
         return false;
       } else if (cleanName.length >= 3) {
@@ -738,76 +1004,100 @@
       }
     }
 
-    function showAuthAlert(msg, type = 'error') {
+    // === แจ้งเตือนในหน้า Login/Signup (แก้ปัญหาปีกกาไม่ปิด + เพิ่ม hideAuthAlert ที่เคยหายไป) ===
+    function showAuthAlert(msg, type) {
       const el = document.getElementById('authAlert');
+      if (!el) return;
       el.textContent = msg;
-      el.className = type === 'error'
+      const t = type || 'error';
+      el.className = (t === 'error')
         ? 'mb-4 p-3 rounded-lg text-xs bg-red-500/15 border border-red-500/40 text-red-300'
         : 'mb-4 p-3 rounded-lg text-xs bg-green-500/15 border border-green-500/40 text-green-300';
       el.classList.remove('hidden');
+    }
+
+    function hideAuthAlert() {
+      const el = document.getElementById('authAlert');
+      if (el) {
+        el.classList.add('hidden');
+        el.textContent = '';
+      }
+    }
+
+    // =========================================================================
     // 4. สมัครสมาชิกและเข้าสู่ระบบ (บันทึกทุกอย่างลง LocalStorage ถาวร)
-    document.getElementById('signupForm').addEventListener('submit', function(e) {
-      e.preventDefault();
-      const username = document.getElementById('regUsername').value.trim();
-      const display = document.getElementById('regDisplay').value.trim() || username;
-      const password = document.getElementById('regPassword').value;
-      const confirm = document.getElementById('regConfirm').value;
+    // =========================================================================
+    function attachFormListeners() {
+      const signupForm = document.getElementById('signupForm');
+      const loginForm = document.getElementById('loginForm');
 
-      if (checkDuplicateUsername(username)) {
-        showAuthAlert('ไม่สามารถสมัครได้: ชื่อผู้ใช้นี้ซ้ำกับบัญชีที่มีอยู่แล้ว');
-        return;
+      if (signupForm) {
+        signupForm.addEventListener('submit', function(e) {
+          e.preventDefault();
+          const username = document.getElementById('regUsername').value.trim();
+          const display = document.getElementById('regDisplay').value.trim() || username;
+          const password = document.getElementById('regPassword').value;
+          const confirm = document.getElementById('regConfirm').value;
+
+          if (checkDuplicateUsername(username)) {
+            showAuthAlert('ไม่สามารถสมัครได้: ชื่อผู้ใช้นี้ซ้ำกับบัญชีที่มีอยู่แล้ว');
+            return;
+          }
+
+          if (password !== confirm) {
+            showAuthAlert('รหัสผ่านทั้งสองช่องไม่ตรงกัน');
+            return;
+          }
+
+          const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '{}');
+          if (users[username.toLowerCase()]) {
+            showAuthAlert('ชื่อผู้ใช้นี้ถูกใช้งานแล้ว');
+            return;
+          }
+
+          const newUser = {
+            username,
+            display,
+            password,
+            bio: '',
+            balance: isOwnerUser(username) ? 999999 : 0,
+            banned: false
+          };
+
+          users[username.toLowerCase()] = newUser;
+          localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+
+          enterApp(newUser, true);
+        });
       }
 
-      if (password !== confirm) {
-        showAuthAlert('รหัสผ่านทั้งสองช่องไม่ตรงกัน');
-        return;
+      if (loginForm) {
+        loginForm.addEventListener('submit', function(e) {
+          e.preventDefault();
+          if (!isCaptchaVerified) {
+            showAuthAlert('กรุณารอการยืนยันตัวตนสักครู่');
+            return;
+          }
+
+          const username = document.getElementById('loginUsername').value.trim();
+          const password = document.getElementById('loginPassword').value;
+          const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '{}');
+          const user = users[username.toLowerCase()];
+
+          if (!user || user.password !== password) {
+            showAuthAlert('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง (หากยังไม่มีบัญชี กด Sign up ด้านล่าง)');
+            return;
+          }
+
+          if (user.banned && !isOwnerUser(user.username)) {
+            showAuthAlert('บัญชีนี้ถูกระงับการใช้งานโดยเจ้าของระบบ (BLOX)');
+            return;
+          }
+
+          enterApp(user, true);
+        });
       }
-
-      const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '{}');
-      if (users[username.toLowerCase()]) {
-        showAuthAlert('ชื่อผู้ใช้นี้ถูกใช้งานแล้ว');
-        return;
-      }
-
-      const newUser = {
-        username,
-        display,
-        password,
-        bio: '',
-        balance: isOwnerUser(username) ? 999999 : 0,
-        banned: false
-      };
-
-      users[username.toLowerCase()] = newUser;
-      localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
-
-      enterApp(newUser, true);
-    });
-
-    document.getElementById('loginForm').addEventListener('submit', function(e) {
-      e.preventDefault();
-      if (!isCaptchaVerified) {
-        showAuthAlert('กรุณารอการยืนยันตัวตนสักครู่');
-        return;
-      }
-
-      const username = document.getElementById('loginUsername').value.trim();
-      const password = document.getElementById('loginPassword').value;
-      const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '{}');
-      const user = users[username.toLowerCase()];
-
-      if (!user || user.password !== password) {
-        showAuthAlert('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง (หากยังไม่มีบัญชี กด Sign up ด้านล่าง)');
-        return;
-      }
-
-      if (user.banned && !isOwnerUser(user.username)) {
-        showAuthAlert('บัญชีนี้ถูกระงับการใช้งานโดยเจ้าของระบบ (BLOX)');
-        return;
-      }
-
-      enterApp(user, true);
-    });
+    }
 
     function showSavedAccounts() {
       const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '{}');
@@ -819,7 +1109,7 @@
       }
     }
 
-    function enterApp(user, saveSession = true) {
+    function enterApp(user, saveSession) {
       if (saveSession) {
         localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(user));
       }
@@ -865,7 +1155,8 @@
       localStorage.removeItem(STORAGE_KEYS.SESSION);
       document.getElementById('app-view').classList.add('hidden');
       document.getElementById('auth-view').classList.remove('hidden');
-      document.getElementById('loginPassword').value = '';
+      const lp = document.getElementById('loginPassword');
+      if (lp) lp.value = '';
     }
 
     // =========================================================================
@@ -906,7 +1197,7 @@
       if (!verifyIsCurrentOwner()) return;
       const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '{}');
       const userList = Object.values(users);
-      document.getElementById('totalUsersCount').textContent = `${userList.length} บัญชี`;
+      document.getElementById('totalUsersCount').textContent = userList.length + ' บัญชี';
 
       const tbody = document.getElementById('ownerUsersTableBody');
       tbody.innerHTML = '';
@@ -971,13 +1262,6 @@
       renderOwnerUsersTable();
     }
 
-    function logoutUser() {
-      localStorage.removeItem(STORAGE_KEYS.SESSION);
-      document.getElementById('app-view').classList.add('hidden');
-      document.getElementById('auth-view').classList.remove('hidden');
-      document.getElementById('loginPassword').value = '';
-    }
-
     // 5. การอัปเดตและบันทึกข้อมูลย่อยในหน้าหลัก
     function saveUserBio(text) {
       const session = JSON.parse(localStorage.getItem(STORAGE_KEYS.SESSION) || 'null');
@@ -1009,7 +1293,7 @@
         btn.classList.remove('bg-zinc-100', 'text-black', 'font-semibold');
       });
 
-      const activeBtn = document.querySelector(`.side-link[data-tab="${tabName}"]`);
+      const activeBtn = document.querySelector('.side-link[data-tab="' + tabName + '"]');
       if (activeBtn) {
         activeBtn.classList.add('bg-zinc-100', 'text-black', 'font-semibold');
       }
@@ -1039,14 +1323,14 @@
     function populateDateSelects() {
       const daySel = document.getElementById('birthDay');
       daySel.innerHTML = '<option value="" disabled selected>Day</option>';
-      for (let d = 1; d <= 31; d++) daySel.innerHTML += `<option value="${d}">${d}</option>`;
+      for (let d = 1; d <= 31; d++) daySel.innerHTML += '<option value="' + d + '">' + d + '</option>';
 
       const yearSel = document.getElementById('birthYear');
       yearSel.innerHTML = '<option value="" disabled selected>Year</option>';
-      for (let y = 2016; y >= 1980; y--) yearSel.innerHTML += `<option value="${y}">${y}</option>`;
+      for (let y = 2016; y >= 1980; y--) yearSel.innerHTML += '<option value="' + y + '">' + y + '</option>';
     }
 
-    // 6. วาดฉาก Classic BLIOX เริ่มต้นลง Canvas
+    // 6. วาดฉาก Classic BLOX เริ่มต้นลง Canvas
     function drawClassicScene() {
       const canvas = document.getElementById('classicCanvas');
       if (!canvas) return;
