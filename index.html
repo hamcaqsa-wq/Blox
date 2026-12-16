@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>BLOX - หน้าหลัก</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -12,6 +12,7 @@
       font-family: 'Inter', 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
+    /* โลโก้ BLOX ตัว O เอียง */
     .logo-o {
       display: inline-block;
       width: 16px;
@@ -34,6 +35,7 @@
       vertical-align: middle;
     }
 
+    /* สปินเนอร์ยืนยันตัวตน */
     .spinner {
       width: 16px;
       height: 16px;
@@ -47,6 +49,7 @@
       to { transform: rotate(360deg); }
     }
 
+    /* แถบเลื่อนสไตล์สะอาดตา */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -62,6 +65,7 @@
       background: #94a3b8;
     }
 
+    /* === โซนอัปโหลดรูปแบบใหม่ === */
     .drop-zone {
       border: 2px dashed rgba(255, 255, 255, 0.25);
       transition: all 0.2s ease;
@@ -84,6 +88,7 @@
       box-shadow: 0 0 0 3px #f59e0b, 0 6px 20px rgba(0,0,0,0.4);
     }
 
+    /* === Toast notification === */
     @keyframes toastSlideIn {
       from { transform: translateX(120%); opacity: 0; }
       to { transform: translateX(0); opacity: 1; }
@@ -98,6 +103,8 @@
     .toast-show #toastProgress {
       animation: toastProgress 6s linear forwards;
     }
+
+    /* === แถบประกาศเด้งเข้ามาจากด้านบน === */
     @keyframes bannerSlideDown {
       from { transform: translateY(-100%); opacity: 0; }
       to { transform: translateY(0); opacity: 1; }
@@ -107,24 +114,24 @@
     }
   </style>
 </head>
-<body class="bg-[#f2f4f5] text-[#191919] min-h-screen overflow-x-hidden">
+<body class="bg-[#f2f4f5] text-[#191919] min-h-screen overflow-x-hidden flex flex-col">
 
-  <!-- แถบประกาศจากเจ้าของระบบ -->
-  <div id="globalAnnouncementBar" class="hidden bg-amber-500 text-zinc-950 text-xs font-bold px-4 py-2 text-center shadow-sm flex items-center justify-center gap-2 relative z-40">
-    <span>📢</span>
-    <span id="globalAnnouncementText" class="flex-1"></span>
-    <button type="button" onclick="dismissAnnouncement()" class="text-zinc-900 hover:bg-black/10 rounded px-1.5 text-sm leading-none" title="ปิดประกาศชั่วคราว">×</button>
+  <!-- แถบประกาศจากเจ้าของระบบ (อยู่บนสุดเสมอ รีเว็บหรืออัปเดตจะไม่หลุดจนกว่าเจ้าของจะกดปิดประกาศ) -->
+  <div id="globalAnnouncementBar" class="hidden bg-amber-500 text-zinc-950 text-xs font-bold px-3 sm:px-4 py-2 text-center shadow-sm flex items-center justify-center gap-2 sticky top-0 z-50">
+    <span class="shrink-0">📢</span>
+    <span id="globalAnnouncementText" class="flex-1 break-words"></span>
+    <button type="button" onclick="dismissAnnouncementSession()" class="text-zinc-900 hover:bg-black/10 rounded px-1.5 py-0.5 text-sm leading-none shrink-0" title="ซ่อนชั่วคราว (รีเว็บจะกลับมาแสดงใหม่)">×</button>
   </div>
 
   <!-- Toast แจ้งเตือนแบบเด้งขึ้นมา -->
-  <div id="toastNotify" class="hidden fixed top-4 right-4 z-[100] max-w-sm bg-zinc-900 text-white rounded-xl shadow-2xl border border-amber-500/50 overflow-hidden">
-    <div class="flex items-start gap-3 p-4">
-      <div class="w-9 h-9 rounded-full bg-amber-500/20 flex items-center justify-center shrink-0">
-        <span class="text-xl">📢</span>
+  <div id="toastNotify" class="hidden fixed top-12 right-3 sm:right-4 left-3 sm:left-auto z-[100] sm:max-w-sm bg-zinc-900 text-white rounded-xl shadow-2xl border border-amber-500/50 overflow-hidden">
+    <div class="flex items-start gap-3 p-3.5 sm:p-4">
+      <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-amber-500/20 flex items-center justify-center shrink-0">
+        <span class="text-lg sm:text-xl">📢</span>
       </div>
       <div class="flex-1 min-w-0">
         <p id="toastNotifyTitle" class="text-xs font-bold text-amber-400 mb-0.5">ประกาศจากเจ้าของระบบ</p>
-        <p id="toastNotifyText" class="text-sm text-zinc-100 break-words"></p>
+        <p id="toastNotifyText" class="text-xs sm:text-sm text-zinc-100 break-words"></p>
       </div>
       <button type="button" onclick="closeToast()" class="text-zinc-400 hover:text-white text-lg leading-none shrink-0">×</button>
     </div>
@@ -132,27 +139,30 @@
   </div>
 
   <!-- =====================================================================
-       ส่วนที่ 1: หน้า LOG IN & SIGN UP
+       ส่วนที่ 1: หน้า LOG IN & SIGN UP (BLOX AUTHENTICATION)
        ===================================================================== -->
-  <div id="auth-view" class="flex h-screen w-full bg-[#121215] text-white overflow-hidden">
-    <div class="w-full md:w-[440px] md:min-w-[440px] bg-[#121215] px-8 py-7 flex flex-col justify-between h-full overflow-y-auto z-10 shadow-2xl">
+  <div id="auth-view" class="flex flex-1 min-h-screen w-full bg-[#121215] text-white overflow-x-hidden">
+    <!-- แถบฟอร์มฝั่งซ้าย (เต็มจอบนมือถือ กว้าง 440px บนจอใหญ่) -->
+    <div class="w-full md:w-[440px] md:min-w-[440px] bg-[#121215] px-5 sm:px-8 py-6 sm:py-7 flex flex-col justify-between min-h-screen overflow-y-auto z-10 shadow-2xl">
       <div>
-        <div class="flex items-center justify-between mb-8">
+        <!-- โลโก้ BLOX + ปุ่มดาวน์โหลด APK -->
+        <div class="flex items-center justify-between mb-6 sm:mb-8 gap-2">
           <div class="text-2xl font-black tracking-tight flex items-center select-none text-white">
             BL<span class="logo-o"></span>X
           </div>
-          <button type="button" onclick="downloadApkFile('signup-header')"
-            class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition flex items-center gap-1.5">
+          <button type="button" onclick="downloadApkFile('auth-top')"
+            class="bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 shadow">
             <span>⬇️</span> ดาวน์โหลด APK
           </button>
         </div>
 
-        <div id="authAlert" class="hidden mb-4 p-3 rounded-lg text-sm"></div>
+        <!-- กล่องข้อความแจ้งเตือน -->
+        <div id="authAlert" class="hidden mb-4 p-3 rounded-lg text-xs sm:text-sm"></div>
 
         <!-- ฟอร์ม LOG IN -->
         <div id="login-box">
-          <h1 class="text-3xl font-extrabold tracking-tight mb-2">Log in to BLOX</h1>
-          <p class="text-sm text-zinc-400 mb-6">Welcome back. Your friends are waiting.</p>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">Log in to BLOX</h1>
+          <p class="text-xs sm:text-sm text-zinc-400 mb-6">Welcome back. Your friends are waiting.</p>
 
           <form id="loginForm" class="space-y-4">
             <div>
@@ -166,7 +176,7 @@
               <div class="relative">
                 <input type="password" id="loginPassword" placeholder="Enter your password" required
                   class="w-full bg-[#18181c] border border-[#2e2e34] rounded-lg px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition pr-10">
-                <button type="button" onclick="togglePassword('loginPassword')" class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white">
+                <button type="button" onclick="togglePassword('loginPassword')" class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white p-1">
                   <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                     <circle cx="12" cy="12" r="3"></circle>
@@ -175,6 +185,7 @@
               </div>
             </div>
 
+            <!-- กล่องยืนยันตัวตน -->
             <div onclick="verifyCaptcha()" class="bg-[#1c1c21] border border-[#2e2e34] hover:border-zinc-600 rounded-lg px-3.5 py-3 flex items-center justify-between cursor-pointer select-none transition">
               <div class="flex items-center gap-3 text-sm text-zinc-200">
                 <div id="captchaCheck" class="w-5 h-5 rounded border-2 border-zinc-600 flex items-center justify-center transition">
@@ -188,7 +199,7 @@
               </div>
             </div>
 
-            <button type="submit" class="w-full bg-[#27272d] hover:bg-blue-600 border border-[#34343c] hover:border-blue-600 text-white font-semibold text-sm py-2.5 rounded-lg transition">
+            <button type="submit" class="w-full bg-[#27272d] hover:bg-blue-600 active:scale-[0.99] border border-[#34343c] hover:border-blue-600 text-white font-semibold text-sm py-2.5 rounded-lg transition">
               Log in
             </button>
 
@@ -202,22 +213,22 @@
 
         <!-- ฟอร์ม SIGN UP -->
         <div id="signup-box" class="hidden">
-          <h1 class="text-3xl font-extrabold tracking-tight mb-2">Create account</h1>
-          <p class="text-sm text-zinc-400 mb-5">Play, create, and hang out with your friends.</p>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">Create account</h1>
+          <p class="text-xs sm:text-sm text-zinc-400 mb-5">Play, create, and hang out with your friends.</p>
 
           <form id="signupForm" class="space-y-3.5">
             <div>
               <label class="block text-xs font-semibold text-zinc-200 mb-1.5">Birthday</label>
               <div class="grid grid-cols-3 gap-2">
-                <select id="birthMonth" required class="bg-[#18181c] border border-[#2e2e34] rounded-lg px-2.5 py-2 text-xs text-zinc-300 focus:outline-none focus:border-blue-500">
+                <select id="birthMonth" required class="bg-[#18181c] border border-[#2e2e34] rounded-lg px-2 py-2 text-xs text-zinc-300 focus:outline-none focus:border-blue-500">
                   <option value="" disabled selected>Month</option>
                   <option>January</option><option>February</option><option>March</option>
                   <option>April</option><option>May</option><option>June</option>
                   <option>July</option><option>August</option><option>September</option>
                   <option>October</option><option>November</option><option>December</option>
                 </select>
-                <select id="birthDay" required class="bg-[#18181c] border border-[#2e2e34] rounded-lg px-2.5 py-2 text-xs text-zinc-300 focus:outline-none focus:border-blue-500"></select>
-                <select id="birthYear" required class="bg-[#18181c] border border-[#2e2e34] rounded-lg px-2.5 py-2 text-xs text-zinc-300 focus:outline-none focus:border-blue-500"></select>
+                <select id="birthDay" required class="bg-[#18181c] border border-[#2e2e34] rounded-lg px-2 py-2 text-xs text-zinc-300 focus:outline-none focus:border-blue-500"></select>
+                <select id="birthYear" required class="bg-[#18181c] border border-[#2e2e34] rounded-lg px-2 py-2 text-xs text-zinc-300 focus:outline-none focus:border-blue-500"></select>
               </div>
             </div>
 
@@ -239,7 +250,7 @@
               <div class="relative">
                 <input type="password" id="regPassword" placeholder="At least 8 characters" required minlength="8"
                   class="w-full bg-[#18181c] border border-[#2e2e34] rounded-lg px-3.5 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-blue-500 transition pr-10">
-                <button type="button" onclick="togglePassword('regPassword')" class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white">
+                <button type="button" onclick="togglePassword('regPassword')" class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white p-1">
                   <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                     <circle cx="12" cy="12" r="3"></circle>
@@ -254,13 +265,13 @@
                 class="w-full bg-[#18181c] border border-[#2e2e34] rounded-lg px-3.5 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-blue-500 transition">
             </div>
 
-            <button type="submit" class="w-full bg-[#27272d] hover:bg-blue-600 border border-[#34343c] hover:border-blue-600 text-white font-semibold text-sm py-2.5 rounded-lg transition mt-2">
+            <button type="submit" class="w-full bg-[#27272d] hover:bg-blue-600 active:scale-[0.99] border border-[#34343c] hover:border-blue-600 text-white font-semibold text-sm py-2.5 rounded-lg transition mt-2">
               Sign up
             </button>
 
             <!-- ปุ่มดาวน์โหลด APK ในหน้าสมัครบัญชี -->
             <button type="button" onclick="downloadApkFile('signup-form')"
-              class="w-full bg-emerald-600/90 hover:bg-emerald-500 text-white font-semibold text-sm py-2.5 rounded-lg transition flex items-center justify-center gap-2 shadow">
+              class="w-full bg-emerald-600/90 hover:bg-emerald-500 active:scale-[0.99] text-white font-semibold text-sm py-2.5 rounded-lg transition flex items-center justify-center gap-2 shadow">
               <span>📱</span> ดาวน์โหลดแอป BLOX (.APK)
             </button>
           </form>
@@ -268,7 +279,7 @@
       </div>
 
       <!-- ส่วนท้ายสลับหน้า Log in / Sign up -->
-      <div class="pt-4 border-t border-zinc-800/80 text-xs text-zinc-400">
+      <div class="pt-4 mt-6 border-t border-zinc-800/80 text-xs text-zinc-400">
         <div id="toSignupLink">
           New to BLOX? <button type="button" onclick="switchAuthMode('signup')" class="text-blue-500 font-semibold hover:underline">Sign up</button>
         </div>
@@ -279,8 +290,8 @@
       </div>
     </div>
 
-    <!-- พื้นหลังฝั่งขวา -->
-    <div id="heroBg" class="flex-1 relative bg-[#1b2838] flex flex-col justify-end p-8 md:p-12 overflow-hidden hidden sm:flex">
+    <!-- พื้นหลังฝั่งขวา (แสดงบนแท็บเล็ตและคอมพิวเตอร์) -->
+    <div id="heroBg" class="flex-1 relative bg-[#1b2838] flex-col justify-end p-8 md:p-12 overflow-hidden hidden md:flex">
       <div class="absolute top-5 right-6 z-30 flex items-center gap-2">
         <button type="button" id="openBgPanelBtn" onclick="toggleBgPanel(true)"
           class="bg-black/60 hover:bg-blue-600/90 text-zinc-200 hover:text-white border border-white/15 backdrop-blur-md px-3.5 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 shadow-lg">
@@ -362,25 +373,37 @@
   </div>
 
   <!-- =====================================================================
-       ส่วนที่ 2: หน้าหลัก BLOX
+       ส่วนที่ 2: หน้าหลัก BLOX (คงเดิมทุกส่วน + รองรับมือถือ + ปุ่มปิดบัญชี)
        ===================================================================== -->
   <div id="app-view" class="hidden min-h-screen flex flex-col">
 
-    <!-- แถบเมนูด้านบน -->
-    <header class="sticky top-0 z-30 h-12 bg-white border-b border-zinc-200 px-4 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-6">
+    <!-- แถบเมนูด้านบน (Top Navbar) -->
+    <header class="sticky top-0 z-30 h-12 bg-white border-b border-zinc-200 px-3 sm:px-4 flex items-center justify-between gap-2 sm:gap-4">
+      <div class="flex items-center gap-2 sm:gap-6">
+        <!-- ปุ่มเปิดเมนูบนมือถือ -->
+        <button type="button" onclick="toggleMobileDrawer(true)" class="md:hidden p-1.5 text-zinc-700 hover:bg-zinc-100 rounded-lg" aria-label="เปิดเมนู">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+
+        <!-- โลโก้ BLOX -->
         <button onclick="navigateTab('home')" class="text-xl font-black tracking-tight flex items-center text-[#191919] select-none">
           BL<span class="logo-o-sm"></span>X
         </button>
 
+        <!-- ลิงก์แถบบน -->
         <nav class="hidden md:flex items-center gap-6 text-sm font-semibold text-zinc-700">
-          <button onclick="navigateTab('home')" class="hover:text-black transition">หน้าหลัก</button>
-          <button onclick="downloadApkFile('navbar')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-1 rounded-lg transition flex items-center gap-1">
-            <span>⬇️</span> ดาวน์โหลด APK
-          </button>
+          <button onclick="navigateTab('charts')" class="hover:text-black transition">อันดับ</button>
+          <button onclick="navigateTab('marketplace')" class="hover:text-black transition">มาร์เก็ตเพลส</button>
+          <button onclick="navigateTab('create')" class="hover:text-black transition">สร้างสรรค์</button>
+          <button onclick="navigateTab('currency')" class="hover:text-black transition">Blox</button>
         </nav>
       </div>
 
+      <!-- ช่องค้นหาตรงกลาง -->
       <div class="flex-1 max-w-md hidden sm:block">
         <div class="relative">
           <svg class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -392,17 +415,29 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-3.5 text-sm">
-        <button onclick="navigateTab('profile')" class="flex items-center gap-2 hover:bg-zinc-100 px-2 py-1 rounded-full transition">
-          <div class="w-6 h-6 rounded-full bg-amber-400 border border-zinc-300 flex items-center justify-center text-[11px] font-bold text-zinc-900 overflow-hidden">
+      <!-- แถบผู้ใช้มุมขวาบน -->
+      <div class="flex items-center gap-1.5 sm:gap-3.5 text-sm">
+        <button onclick="downloadApkFile('navbar')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg transition flex items-center gap-1 shrink-0">
+          <span>⬇️</span> <span class="hidden xs:inline sm:inline">APK</span>
+        </button>
+
+        <button onclick="navigateTab('profile')" class="flex items-center gap-1.5 sm:gap-2 hover:bg-zinc-100 px-1.5 sm:px-2 py-1 rounded-full transition">
+          <div class="w-6 h-6 rounded-full bg-amber-400 border border-zinc-300 flex items-center justify-center text-[11px] font-bold text-zinc-900 overflow-hidden shrink-0">
             <span id="navAvatarInitial">B</span>
           </div>
           <span id="navUsername" class="font-semibold text-zinc-800 hidden sm:inline">BLOX_User</span>
           <span id="navOwnerBadge" class="hidden bg-amber-500 text-zinc-950 text-[10px] font-extrabold px-1.5 py-0.5 rounded">OWNER</span>
         </button>
 
-        <div class="flex items-center gap-1 text-zinc-800 font-semibold px-1.5">
-          <span class="w-4 h-4 rounded-sm border-2 border-zinc-700 inline-block rotate-12"></span>
+        <button onclick="navigateTab('messages')" class="relative p-1.5 text-zinc-700 hover:bg-zinc-100 rounded-full transition hidden sm:inline-flex" title="การแจ้งเตือน">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+        </button>
+
+        <div class="flex items-center gap-1 text-zinc-800 font-semibold px-1 text-xs sm:text-sm">
+          <span class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-sm border-2 border-zinc-700 inline-block rotate-12 shrink-0"></span>
           <span id="userBalance">0</span>
         </div>
 
@@ -416,10 +451,46 @@
       </div>
     </header>
 
-    <!-- พื้นที่เนื้อหาหลัก -->
-    <div class="flex flex-1">
+    <!-- ลิ้นชักเมนูสำหรับมือถือ (Mobile Drawer) -->
+    <div id="mobileDrawerBackdrop" onclick="toggleMobileDrawer(false)" class="hidden fixed inset-0 bg-black/50 z-40 md:hidden"></div>
+    <aside id="mobileDrawer" class="fixed top-0 left-0 bottom-0 w-64 bg-white border-r border-zinc-200 p-4 z-50 transform -translate-x-full transition-transform duration-200 md:hidden flex flex-col justify-between overflow-y-auto">
+      <div>
+        <div class="flex items-center justify-between pb-3 mb-3 border-b border-zinc-100">
+          <span class="text-lg font-black tracking-tight flex items-center text-[#191919]">BL<span class="logo-o-sm"></span>X</span>
+          <button type="button" onclick="toggleMobileDrawer(false)" class="text-zinc-500 hover:text-black text-xl leading-none px-1">×</button>
+        </div>
+
+        <!-- โปรไฟล์ย่อบนมือถือ -->
+        <div class="flex items-center gap-2.5 p-2 mb-3 bg-zinc-50 rounded-lg border border-zinc-200/70">
+          <div class="w-9 h-9 rounded-full bg-amber-300 border border-zinc-300 flex items-center justify-center font-extrabold text-zinc-900 shrink-0" id="mobileAvatarInitial">B</div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1">
+              <span id="mobileDisplayName" class="text-xs font-bold text-zinc-900 truncate">BLOX_User</span>
+              <span id="mobileOwnerTag" class="hidden text-[10px] bg-amber-400 text-zinc-950 font-extrabold px-1 rounded">👑</span>
+            </div>
+            <div id="mobileHandle" class="text-[11px] text-zinc-500 truncate">@blox_user</div>
+          </div>
+        </div>
+
+        <nav class="space-y-1 text-sm font-medium text-zinc-700" id="mobileNavMenu"></nav>
+      </div>
+
+      <div class="pt-4 mt-4 border-t border-zinc-100 space-y-1.5">
+        <button onclick="deleteOwnAccount()" class="w-full text-left px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 rounded-lg transition">
+          🗑️ ปิดบัญชีของฉัน
+        </button>
+        <button onclick="logoutUser()" class="w-full text-left px-3 py-2 text-xs font-semibold text-zinc-500 hover:text-red-600 hover:bg-zinc-100 rounded-lg transition">
+          ออกจากระบบ
+        </button>
+      </div>
+    </aside>
+
+    <!-- พื้นที่เนื้อหาหลัก (แถบซ้าย + เนื้อหาขวา) -->
+    <div class="flex flex-1 pb-14 md:pb-0">
+      <!-- แถบเมนูด้านซ้าย (Desktop Left Sidebar) -->
       <aside class="w-56 bg-white border-r border-zinc-200 p-3 hidden md:flex flex-col justify-between shrink-0">
         <div>
+          <!-- โปรไฟล์ย่อด้านบนซ้าย -->
           <div class="flex items-center gap-2.5 p-2 mb-2 border-b border-zinc-100 pb-3">
             <div class="w-10 h-10 rounded-full bg-amber-300 border border-zinc-300 flex items-center justify-center font-extrabold text-zinc-900 shrink-0" id="sideAvatarInitial">
               B
@@ -433,6 +504,7 @@
             </div>
           </div>
 
+          <!-- รายการเมนูเหมือนเดิมครบทุกปุ่ม -->
           <nav class="space-y-0.5 text-sm font-medium text-zinc-700" id="sideNavMenu">
             <button onclick="navigateTab('home')" data-tab="home" class="side-link w-full flex items-center gap-3 px-3 py-2 rounded-lg bg-zinc-100 text-black font-semibold">
               <span>🏠</span> หน้าหลัก
@@ -443,85 +515,127 @@
             <button onclick="navigateTab('profile')" data-tab="profile" class="side-link w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-zinc-100 transition">
               <span>👤</span> โปรไฟล์
             </button>
+            <button onclick="navigateTab('plus')" data-tab="plus" class="side-link w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-zinc-100 transition">
+              <span>💠</span> BLOX Plus
+            </button>
+            <button onclick="navigateTab('messages')" data-tab="messages" class="side-link w-full flex items-center justify-between px-3 py-2 rounded-lg hover:bg-zinc-100 transition">
+              <span class="flex items-center gap-3"><span>💬</span> ข้อความ</span>
+              <span class="bg-blue-600 text-white text-[11px] font-bold px-1.5 py-0.2 rounded-full">1</span>
+            </button>
+            <button onclick="navigateTab('friends')" data-tab="friends" class="side-link w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-zinc-100 transition">
+              <span>👥</span> เพื่อน
+            </button>
+            <button onclick="navigateTab('avatar')" data-tab="avatar" class="side-link w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-zinc-100 transition">
+              <span>👕</span> อวาตาร์
+            </button>
+            <button onclick="navigateTab('inventory')" data-tab="inventory" class="side-link w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-zinc-100 transition">
+              <span>🎒</span> คลังไอเท็ม
+            </button>
+            <button onclick="navigateTab('trade')" data-tab="trade" class="side-link w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-zinc-100 transition">
+              <span>🔄</span> การแลกเปลี่ยน
+            </button>
+            <button onclick="navigateTab('groups')" data-tab="groups" class="side-link w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-zinc-100 transition">
+              <span>🏛️</span> ชุมชน
+            </button>
+            <button onclick="navigateTab('blog')" data-tab="blog" class="side-link w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-zinc-100 transition">
+              <span>📰</span> ห้องข่าว
+            </button>
           </nav>
         </div>
 
-        <button onclick="logoutUser()" class="mt-4 w-full text-left px-3 py-2 text-xs font-semibold text-zinc-500 hover:text-red-600 hover:bg-zinc-100 rounded-lg transition">
-          ออกจากระบบ
-        </button>
+        <div class="mt-4 pt-3 border-t border-zinc-100 space-y-1">
+          <button onclick="deleteOwnAccount()" class="w-full text-left px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 rounded-lg transition">
+            ปิดบัญชีของฉัน
+          </button>
+          <button onclick="logoutUser()" class="w-full text-left px-3 py-2 text-xs font-semibold text-zinc-500 hover:text-red-600 hover:bg-zinc-100 rounded-lg transition">
+            ออกจากระบบ
+          </button>
+        </div>
       </aside>
 
-      <main class="flex-1 p-6 md:p-8 max-w-5xl">
-        <!-- แท็บ: หน้าหลัก -->
-        <div id="tab-home" class="tab-content space-y-6">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <h1 class="text-2xl font-extrabold text-zinc-900">หน้าหลัก</h1>
-            <div class="flex items-center gap-2">
-              <button onclick="downloadApkFile('home-top')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-4 py-2 rounded-lg shadow-sm transition flex items-center gap-1.5">
-                <span>⬇️</span> ดาวน์โหลดแอป BLOX (.APK)
+      <!-- พื้นที่เนื้อหาหลักฝั่งขวา -->
+      <main class="flex-1 p-4 sm:p-6 md:p-8 max-w-5xl w-full">
+        <!-- แท็บ: หน้าหลัก (เหมือนเดิมทุกประการ + ปุ่มดาวน์โหลด + ปุ่มปิดบัญชี) -->
+        <div id="tab-home" class="tab-content space-y-4 sm:space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-2.5">
+            <h1 class="text-xl sm:text-2xl font-extrabold text-zinc-900">หน้าหลัก</h1>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="downloadApkFile('home-top')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-3.5 py-2 rounded-lg shadow-sm transition flex items-center gap-1.5">
+                <span>⬇️</span> ดาวน์โหลด APK
               </button>
               <button id="quickOwnerBtn" onclick="navigateTab('owner')" class="hidden bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs px-3.5 py-2 rounded-lg shadow-sm transition">
                 👑 เปิดแผงควบคุมเจ้าของ (BLOX)
               </button>
+              <button onclick="deleteOwnAccount()" class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-bold text-xs px-3 py-2 rounded-lg transition">
+                ปิดบัญชี
+              </button>
             </div>
           </div>
 
-          <!-- การ์ดดาวน์โหลด APK ประจำหน้าหลัก -->
-          <div class="bg-white border border-zinc-200 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h2 class="text-sm font-bold text-zinc-900">ติดตั้งแอป BLOX บน Android (.APK)</h2>
-              <p class="text-xs text-zinc-500 mt-1">
-                ดาวน์โหลดไฟล์ติดตั้งสำหรับอุปกรณ์ Android เพื่อเปิดใช้งาน BLOX ได้สะดวกยิ่งขึ้น
-              </p>
-            </div>
-            <button onclick="downloadApkFile('home-card')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-4 py-2.5 rounded-lg transition shrink-0">
-              ดาวน์โหลดไฟล์ APK
-            </button>
-          </div>
-
-          <div class="bg-white border border-zinc-200 rounded-xl p-5">
+          <!-- กล่องสถานะการบันทึกข้อมูลอัตโนมัติ (คงเดิม) -->
+          <div class="bg-white border border-zinc-200 rounded-xl p-4 sm:p-5">
             <h2 class="text-sm font-bold text-zinc-800 mb-1">สถานะระบบบันทึกบัญชีถาวร (Persistent Auto-Save)</h2>
-            <p class="text-xs text-zinc-500">
+            <p class="text-xs text-zinc-500 leading-relaxed">
               บัญชีของคุณถูกบันทึกไว้ถาวรแล้ว แม้จะรีเฟรชหน้าเว็บหรือปิดเบราว์เซอร์แล้วเปิดใหม่ ระบบจะเข้าสู่บัญชีให้ทันทีโดยไม่ต้องล็อกอินซ้ำ (จนกว่าจะกดปุ่มออกจากระบบ)
             </p>
           </div>
         </div>
 
-        <!-- แท็บ: โปรไฟล์ -->
-        <div id="tab-profile" class="tab-content hidden space-y-6">
-          <div class="bg-white border border-zinc-200 rounded-xl p-6">
-            <h1 class="text-xl font-extrabold text-zinc-900 mb-2">ข้อมูลบัญชี</h1>
-            <p id="profileSummaryText" class="text-sm text-zinc-600">-</p>
+        <!-- แท็บ: โปรไฟล์ (มีปุ่มปิดบัญชีของตัวเอง) -->
+        <div id="tab-profile" class="tab-content hidden space-y-4 sm:space-y-6">
+          <div class="bg-white border border-zinc-200 rounded-xl p-5 sm:p-6 space-y-4">
+            <h1 class="text-xl font-extrabold text-zinc-900">โปรไฟล์บัญชี</h1>
+            <p id="profileSummaryText" class="text-xs sm:text-sm text-zinc-600">-</p>
+
+            <div class="pt-4 border-t border-zinc-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="text-sm font-bold text-red-700">ปิดบัญชีถาวร</h2>
+                <p class="text-xs text-zinc-500">ลบบัญชีที่กำลังใช้งานออกจากระบบในเครื่องนี้ (ไม่สามารถกู้คืนได้)</p>
+              </div>
+              <button type="button" onclick="deleteOwnAccount()"
+                class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-4 py-2.5 rounded-lg transition shrink-0">
+                ปิดบัญชีของฉัน
+              </button>
+            </div>
           </div>
         </div>
 
-        <!-- แท็บ: แผงควบคุมเจ้าของระบบ -->
-        <div id="tab-owner" class="tab-content hidden space-y-6">
+        <!-- แท็บย่อยอื่นๆ ตามแถบเมนูซ้าย -->
+        <div id="tab-placeholder" class="tab-content hidden">
+          <div class="bg-white border border-zinc-200 rounded-xl p-5 sm:p-6">
+            <h1 id="placeholderTitle" class="text-xl font-extrabold text-zinc-900 mb-1">หมวดหมู่</h1>
+            <p class="text-xs text-zinc-500">พร้อมใช้งานในระบบ BLOX</p>
+          </div>
+        </div>
+
+        <!-- แท็บ: แผงควบคุมเจ้าของระบบ (เฉพาะผู้ใช้ชื่อ BLOX เท่านั้น) -->
+        <div id="tab-owner" class="tab-content hidden space-y-4 sm:space-y-6">
           <div class="flex items-center justify-between">
             <div>
-              <h1 class="text-2xl font-extrabold text-zinc-900 flex items-center gap-2">
+              <h1 class="text-xl sm:text-2xl font-extrabold text-zinc-900 flex items-center gap-2">
                 <span>👑</span> แผงควบคุมสูงสุดของเจ้าของ (BLOX Owner Control)
               </h1>
               <p class="text-xs text-zinc-500 mt-1">สิทธิ์ควบคุมทั้งหมดนี้สงวนไว้เฉพาะบัญชีชื่อ <strong>BLOX</strong> เท่านั้น</p>
             </div>
           </div>
 
+          <!-- 1. ประกาศข้อความทั้งเว็บ & ควบคุมการสมัครสมาชิก -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="bg-white border border-zinc-200 rounded-xl p-5 space-y-3">
-              <h2 class="text-sm font-bold text-zinc-900">📢 ประกาศข้อความด้านบนเว็บ</h2>
+            <div class="bg-white border border-zinc-200 rounded-xl p-4 sm:p-5 space-y-3">
+              <h2 class="text-sm font-bold text-zinc-900">📢 ประกาศข้อความด้านบนเว็บ (บันทึกถาวร รีเว็บไม่หลุด)</h2>
               <input type="text" id="ownerAnnouncementInput" placeholder="พิมพ์ข้อความประกาศถึงทุกคนในเว็บ..."
                 class="w-full bg-[#f2f4f5] border border-zinc-300 rounded-lg px-3 py-2 text-xs text-zinc-800 focus:outline-none focus:bg-white focus:border-amber-500">
-              <div class="flex gap-2">
+              <div class="flex flex-wrap gap-2">
                 <button onclick="saveOwnerAnnouncement()" class="bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs px-3.5 py-1.5 rounded-lg transition">
                   บันทึกประกาศ
                 </button>
                 <button onclick="clearOwnerAnnouncement()" class="bg-zinc-200 hover:bg-zinc-300 text-zinc-700 font-semibold text-xs px-3 py-1.5 rounded-lg transition">
-                  ปิดประกาศ
+                  ลบประกาศ
                 </button>
               </div>
             </div>
 
-            <div class="bg-white border border-zinc-200 rounded-xl p-5 space-y-3">
+            <div class="bg-white border border-zinc-200 rounded-xl p-4 sm:p-5 space-y-3">
               <h2 class="text-sm font-bold text-zinc-900">⚙️ ควบคุมระบบเว็บไซต์</h2>
               <div class="flex items-center justify-between text-xs text-zinc-700 bg-zinc-50 p-3 rounded-lg border border-zinc-200">
                 <span>เปิดรับสมัครสมาชิกใหม่ (Sign up)</span>
@@ -533,13 +647,14 @@
             </div>
           </div>
 
-          <div class="bg-white border border-zinc-200 rounded-xl p-5">
+          <!-- 2. จัดการบัญชีผู้ใช้ทั้งหมด -->
+          <div class="bg-white border border-zinc-200 rounded-xl p-4 sm:p-5">
             <div class="flex items-center justify-between mb-4">
               <h2 class="text-sm font-bold text-zinc-900">👥 จัดการบัญชีผู้ใช้ทั้งหมดในระบบ</h2>
               <span id="totalUsersCount" class="text-xs font-semibold text-zinc-500">0 บัญชี</span>
             </div>
             <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse text-xs">
+              <table class="w-full text-left border-collapse text-xs min-w-[540px]">
                 <thead>
                   <tr class="border-b border-zinc-200 text-zinc-500">
                     <th class="py-2 px-2">ชื่อผู้ใช้ (Username)</th>
@@ -557,11 +672,34 @@
         </div>
       </main>
     </div>
+
+    <!-- แถบเมนูด้านล่างสำหรับมือถือ (Mobile Bottom Navigation) -->
+    <nav class="fixed bottom-0 left-0 right-0 h-13 bg-white border-t border-zinc-200 flex md:hidden items-center justify-around px-1 py-1.5 z-30 text-[11px] font-semibold text-zinc-600">
+      <button onclick="navigateTab('home')" class="flex flex-col items-center gap-0.5 px-2 py-0.5 text-zinc-900">
+        <span>🏠</span>
+        <span>หน้าหลัก</span>
+      </button>
+      <button id="mobileBottomOwnerBtn" onclick="navigateTab('owner')" class="hidden flex-col items-center gap-0.5 px-2 py-0.5 text-amber-700 font-bold">
+        <span>👑</span>
+        <span>Owner</span>
+      </button>
+      <button onclick="navigateTab('profile')" class="flex flex-col items-center gap-0.5 px-2 py-0.5">
+        <span>👤</span>
+        <span>โปรไฟล์</span>
+      </button>
+      <button onclick="downloadApkFile('mobile-bottom')" class="flex flex-col items-center gap-0.5 px-2 py-0.5 text-emerald-700">
+        <span>⬇️</span>
+        <span>โหลด APK</span>
+      </button>
+      <button onclick="deleteOwnAccount()" class="flex flex-col items-center gap-0.5 px-2 py-0.5 text-red-600">
+        <span>🗑️</span>
+        <span>ปิดบัญชี</span>
+      </button>
+    </nav>
   </div>
 
   <script>
-    // หากมีลิงก์ไฟล์ APK จริง ให้ใส่ URL ที่นี่ (เช่น 'https://example.com/BLOX-1.0.apk')
-    // หากปล่อยว่างไว้ ระบบจะสร้างไฟล์ .apk สำหรับทดสอบดาวน์โหลดให้อัตโนมัติ
+    // ใส่ลิงก์ไฟล์ .apk จริงของคุณตรงนี้ (ถ้าปล่อยว่าง ระบบจะสร้างไฟล์ตัวอย่างให้โหลดทดสอบ)
     const APK_DOWNLOAD_URL = '';
     const APK_FILE_NAME = 'BLOX-1.0.apk';
 
@@ -569,32 +707,70 @@
       USERS: 'blox_users_v1',
       SESSION: 'blox_session_v1',
       ANNOUNCEMENT: 'blox_announcement_v1',
+      ANNOUNCEMENT_META: 'blox_announcement_meta_v1',
       ALLOW_SIGNUP: 'blox_allow_signup_v1',
       HERO_BG: 'blox_hero_bg_v1',
-      SEARCH_DRAFT: 'blox_search_draft_v1'
+      SEARCH_DRAFT: 'blox_search_draft_v1',
+      ACTIVE_TAB: 'blox_active_tab_v1'
     };
 
     let captchaVerified = false;
     let toastTimer = null;
 
+    // ฟังก์ชันอ่าน-เขียนที่รองรับทั้ง localStorage และ fallback กันหลุดเมื่อรีเฟรชหรืออัปเดตหน้าเว็บ
+    function readStore(key, fallback) {
+      try {
+        const val = localStorage.getItem(key);
+        if (val !== null) return val;
+      } catch (e) {}
+      try {
+        const nameData = JSON.parse(window.name || '{}');
+        if (nameData && key in nameData) return nameData[key];
+      } catch (e) {}
+      return fallback;
+    }
+
+    function writeStore(key, value) {
+      try {
+        localStorage.setItem(key, value);
+      } catch (e) {}
+      try {
+        const nameData = JSON.parse(window.name || '{}');
+        nameData[key] = value;
+        window.name = JSON.stringify(nameData);
+      } catch (e) {}
+    }
+
+    function removeStore(key) {
+      try {
+        localStorage.removeItem(key);
+      } catch (e) {}
+      try {
+        const nameData = JSON.parse(window.name || '{}');
+        delete nameData[key];
+        window.name = JSON.stringify(nameData);
+      } catch (e) {}
+    }
+
     function getUsers() {
-      return JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '[]');
+      return JSON.parse(readStore(STORAGE_KEYS.USERS, '[]'));
     }
 
     function saveUsers(users) {
-      localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+      writeStore(STORAGE_KEYS.USERS, JSON.stringify(users));
     }
 
     function getCurrentSession() {
-      return JSON.parse(localStorage.getItem(STORAGE_KEYS.SESSION) || 'null');
+      return JSON.parse(readStore(STORAGE_KEYS.SESSION, 'null'));
     }
 
     function setCurrentSession(username) {
-      localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify({ username }));
+      writeStore(STORAGE_KEYS.SESSION, JSON.stringify({ username }));
     }
 
     function clearCurrentSession() {
-      localStorage.removeItem(STORAGE_KEYS.SESSION);
+      removeStore(STORAGE_KEYS.SESSION);
+      removeStore(STORAGE_KEYS.ACTIVE_TAB);
     }
 
     function isOwnerUser(user) {
@@ -623,7 +799,7 @@
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1500);
       }
-      showToast('ดาวน์โหลดไฟล์ APK', `กำลังดาวน์โหลด ${APK_FILE_NAME} — หากติดตั้งบน Android ให้เปิดไฟล์จากโฟลเดอร์ Download`);
+      showToast('ดาวน์โหลดไฟล์ APK', `กำลังดาวน์โหลด ${APK_FILE_NAME} — เปิดไฟล์จากโฟลเดอร์ Download เพื่อติดตั้ง`);
     }
 
     function showToast(title, message) {
@@ -673,7 +849,7 @@
 
     function switchAuthMode(mode) {
       hideAuthAlert();
-      const allowSignup = localStorage.getItem(STORAGE_KEYS.ALLOW_SIGNUP) !== 'false';
+      const allowSignup = readStore(STORAGE_KEYS.ALLOW_SIGNUP, 'true') !== 'false';
       if (mode === 'signup' && !allowSignup) {
         showAuthAlert('ขณะนี้เจ้าของระบบปิดรับสมัครสมาชิกชั่วคราว');
         return;
@@ -722,7 +898,7 @@
       e.preventDefault();
       hideAuthAlert();
 
-      const allowSignup = localStorage.getItem(STORAGE_KEYS.ALLOW_SIGNUP) !== 'false';
+      const allowSignup = readStore(STORAGE_KEYS.ALLOW_SIGNUP, 'true') !== 'false';
       if (!allowSignup) {
         showAuthAlert('ขณะนี้เจ้าของระบบปิดรับสมัครสมาชิกชั่วคราว');
         return;
@@ -797,9 +973,53 @@
 
     function logoutUser() {
       clearCurrentSession();
+      toggleMobileDrawer(false);
       document.getElementById('app-view').classList.add('hidden');
       document.getElementById('auth-view').classList.remove('hidden');
       switchAuthMode('login');
+    }
+
+    function deleteOwnAccount() {
+      const session = getCurrentSession();
+      if (!session || !session.username) return;
+
+      const users = getUsers();
+      const targetIndex = users.findIndex(u => u.username === session.username);
+      if (targetIndex === -1) return;
+
+      const targetUser = users[targetIndex];
+      const confirmed = confirm(`ยืนยันการปิดบัญชี "${targetUser.username}" ถาวรใช่หรือไม่? ข้อมูลบัญชีนี้จะถูกลบออกจากเครื่องทันที`);
+      if (!confirmed) return;
+
+      users.splice(targetIndex, 1);
+      saveUsers(users);
+      clearCurrentSession();
+      toggleMobileDrawer(false);
+
+      document.getElementById('app-view').classList.add('hidden');
+      document.getElementById('auth-view').classList.remove('hidden');
+      switchAuthMode('login');
+      showAuthAlert(`ปิดบัญชี "${targetUser.username}" เรียบร้อยแล้ว`, 'success');
+    }
+
+    function toggleMobileDrawer(open) {
+      const drawer = document.getElementById('mobileDrawer');
+      const backdrop = document.getElementById('mobileDrawerBackdrop');
+      if (open) {
+        backdrop.classList.remove('hidden');
+        drawer.classList.remove('-translate-x-full');
+      } else {
+        backdrop.classList.add('hidden');
+        drawer.classList.add('-translate-x-full');
+      }
+    }
+
+    function syncMobileMenu() {
+      const sideMenu = document.getElementById('sideNavMenu');
+      const mobileMenu = document.getElementById('mobileNavMenu');
+      if (sideMenu && mobileMenu) {
+        mobileMenu.innerHTML = sideMenu.innerHTML;
+      }
     }
 
     function enterApp(user) {
@@ -809,9 +1029,15 @@
       const initial = (user.displayName || user.username || 'B').charAt(0).toUpperCase();
       document.getElementById('navAvatarInitial').textContent = initial;
       document.getElementById('sideAvatarInitial').textContent = initial;
+      document.getElementById('mobileAvatarInitial').textContent = initial;
+
       document.getElementById('navUsername').textContent = user.displayName || user.username;
       document.getElementById('sideDisplayName').textContent = user.displayName || user.username;
+      document.getElementById('mobileDisplayName').textContent = user.displayName || user.username;
+
       document.getElementById('sideHandle').textContent = '@' + user.username.toLowerCase();
+      document.getElementById('mobileHandle').textContent = '@' + user.username.toLowerCase();
+
       document.getElementById('userBalance').textContent = Number(user.balance || 0).toLocaleString();
       document.getElementById('profileSummaryText').textContent =
         `ชื่อผู้ใช้: ${user.username} | ชื่อแสดงผล: ${user.displayName} | เหรียญ Blox: ${Number(user.balance || 0).toLocaleString()}`;
@@ -819,38 +1045,73 @@
       const owner = isOwnerUser(user);
       document.getElementById('navOwnerBadge').classList.toggle('hidden', !owner);
       document.getElementById('sideOwnerTag').classList.toggle('hidden', !owner);
+      document.getElementById('mobileOwnerTag').classList.toggle('hidden', !owner);
       document.getElementById('ownerMenuBtn').classList.toggle('hidden', !owner);
       document.getElementById('quickOwnerBtn').classList.toggle('hidden', !owner);
+      const mobOwnerBtn = document.getElementById('mobileBottomOwnerBtn');
+      mobOwnerBtn.classList.toggle('hidden', !owner);
+      mobOwnerBtn.classList.toggle('flex', owner);
+
+      syncMobileMenu();
 
       if (owner) {
         renderOwnerPanel();
       }
-      navigateTab('home');
+      const savedTab = readStore(STORAGE_KEYS.ACTIVE_TAB, 'home');
+      navigateTab(savedTab === 'owner' && !owner ? 'home' : savedTab);
     }
 
+    const TAB_TITLES = {
+      plus: '💠 BLOX Plus',
+      messages: '💬 ข้อความ',
+      friends: '👥 เพื่อน',
+      avatar: '👕 อวาตาร์',
+      inventory: '🎒 คลังไอเท็ม',
+      trade: '🔄 การแลกเปลี่ยน',
+      groups: '🏛️ ชุมชน',
+      blog: '📰 ห้องข่าว',
+      charts: '📊 อันดับ',
+      marketplace: '🛒 มาร์เก็ตเพลส',
+      create: '🛠️ สร้างสรรค์',
+      currency: '💎 Blox'
+    };
+
     function navigateTab(tabName) {
+      toggleMobileDrawer(false);
+      writeStore(STORAGE_KEYS.ACTIVE_TAB, tabName);
+
       document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-      const target = document.getElementById('tab-' + tabName);
-      if (target) target.classList.remove('hidden');
+      const directTab = document.getElementById('tab-' + tabName);
+      if (directTab) {
+        directTab.classList.remove('hidden');
+      } else {
+        document.getElementById('placeholderTitle').textContent = TAB_TITLES[tabName] || tabName;
+        document.getElementById('tab-placeholder').classList.remove('hidden');
+      }
 
       document.querySelectorAll('.side-link').forEach(btn => {
-        btn.classList.remove('bg-zinc-100', 'text-black', 'font-semibold');
+        if (btn.dataset.tab !== 'owner') {
+          btn.classList.remove('bg-zinc-100', 'text-black', 'font-semibold');
+        }
       });
-      const activeBtn = document.querySelector(`.side-link[data-tab="${tabName}"]`);
-      if (activeBtn && tabName !== 'owner') {
-        activeBtn.classList.add('bg-zinc-100', 'text-black', 'font-semibold');
-      }
+      document.querySelectorAll(`.side-link[data-tab="${tabName}"]`).forEach(activeBtn => {
+        if (tabName !== 'owner') {
+          activeBtn.classList.add('bg-zinc-100', 'text-black', 'font-semibold');
+        }
+      });
+
       if (tabName === 'owner') {
         renderOwnerPanel();
       }
     }
 
     function saveDraftSearch(val) {
-      localStorage.setItem(STORAGE_KEYS.SEARCH_DRAFT, val);
+      writeStore(STORAGE_KEYS.SEARCH_DRAFT, val);
     }
 
+    // === ระบบประกาศถาวร: รีเว็บ / อัปเดตหน้าเว็บจะไม่หลุด ===
     function renderAnnouncementBar() {
-      const msg = localStorage.getItem(STORAGE_KEYS.ANNOUNCEMENT) || '';
+      const msg = readStore(STORAGE_KEYS.ANNOUNCEMENT, '') || '';
       const bar = document.getElementById('globalAnnouncementBar');
       if (msg.trim()) {
         document.getElementById('globalAnnouncementText').textContent = msg;
@@ -862,13 +1123,18 @@
       }
     }
 
-    function dismissAnnouncement() {
+    // ซ่อนชั่วคราวเฉพาะตอนดูอยู่ พอรีเฟรชหน้าเว็บประกาศจะกลับมาแสดงอัตโนมัติ
+    function dismissAnnouncementSession() {
       document.getElementById('globalAnnouncementBar').classList.add('hidden');
     }
 
     function saveOwnerAnnouncement() {
       const text = document.getElementById('ownerAnnouncementInput').value.trim();
-      localStorage.setItem(STORAGE_KEYS.ANNOUNCEMENT, text);
+      writeStore(STORAGE_KEYS.ANNOUNCEMENT, text);
+      writeStore(STORAGE_KEYS.ANNOUNCEMENT_META, JSON.stringify({
+        text,
+        updatedAt: Date.now()
+      }));
       renderAnnouncementBar();
       if (text) {
         showToast('ประกาศจากเจ้าของระบบ', text);
@@ -877,19 +1143,20 @@
 
     function clearOwnerAnnouncement() {
       document.getElementById('ownerAnnouncementInput').value = '';
-      localStorage.removeItem(STORAGE_KEYS.ANNOUNCEMENT);
+      removeStore(STORAGE_KEYS.ANNOUNCEMENT);
+      removeStore(STORAGE_KEYS.ANNOUNCEMENT_META);
       renderAnnouncementBar();
     }
 
     function toggleSignupPermission(allowed) {
-      localStorage.setItem(STORAGE_KEYS.ALLOW_SIGNUP, String(allowed));
+      writeStore(STORAGE_KEYS.ALLOW_SIGNUP, String(allowed));
     }
 
     function renderOwnerPanel() {
       const users = getUsers();
       document.getElementById('totalUsersCount').textContent = `${users.length} บัญชี`;
-      document.getElementById('ownerAnnouncementInput').value = localStorage.getItem(STORAGE_KEYS.ANNOUNCEMENT) || '';
-      document.getElementById('allowSignupToggle').checked = localStorage.getItem(STORAGE_KEYS.ALLOW_SIGNUP) !== 'false';
+      document.getElementById('ownerAnnouncementInput').value = readStore(STORAGE_KEYS.ANNOUNCEMENT, '') || '';
+      document.getElementById('allowSignupToggle').checked = readStore(STORAGE_KEYS.ALLOW_SIGNUP, 'true') !== 'false';
 
       const tbody = document.getElementById('ownerUsersTableBody');
       tbody.innerHTML = '';
@@ -1000,7 +1267,7 @@
     }
 
     function applyHeroDataUrl(dataUrl, metaText = '', activePresetIndex = -1) {
-      localStorage.setItem(STORAGE_KEYS.HERO_BG, JSON.stringify({ dataUrl, metaText, activePresetIndex }));
+      writeStore(STORAGE_KEYS.HERO_BG, JSON.stringify({ dataUrl, metaText, activePresetIndex }));
       const img = document.getElementById('customHeroImg');
       img.src = dataUrl;
       img.classList.remove('hidden');
@@ -1018,7 +1285,7 @@
     }
 
     function resetBgImage() {
-      localStorage.removeItem(STORAGE_KEYS.HERO_BG);
+      removeStore(STORAGE_KEYS.HERO_BG);
       document.getElementById('customHeroImg').classList.add('hidden');
       document.getElementById('customHeroImg').removeAttribute('src');
       document.getElementById('classicCanvas').classList.remove('hidden');
@@ -1077,19 +1344,41 @@
       });
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
+    // ซิงค์ประกาศและข้อมูลข้ามแท็บแบบเรียลไทม์
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEYS.ANNOUNCEMENT) {
+        renderAnnouncementBar();
+        const latest = readStore(STORAGE_KEYS.ANNOUNCEMENT, '') || '';
+        if (latest.trim()) {
+          showToast('ประกาศจากเจ้าของระบบ', latest);
+        }
+      }
+      if (e.key === STORAGE_KEYS.USERS) {
+        const session = getCurrentSession();
+        if (session && session.username) {
+          const current = getUsers().find(u => u.username === session.username);
+          if (!current || current.banned) {
+            logoutUser();
+          } else {
+            document.getElementById('userBalance').textContent = Number(current.balance || 0).toLocaleString();
+          }
+        }
+      }
+    });
+
+    function bootApp() {
       initBirthdaySelects();
       drawClassicScene();
       initPresets();
       initDropZone();
       renderAnnouncementBar();
 
-      const savedSearch = localStorage.getItem(STORAGE_KEYS.SEARCH_DRAFT);
+      const savedSearch = readStore(STORAGE_KEYS.SEARCH_DRAFT, '');
       if (savedSearch) {
         document.getElementById('globalSearch').value = savedSearch;
       }
 
-      const savedBg = JSON.parse(localStorage.getItem(STORAGE_KEYS.HERO_BG) || 'null');
+      const savedBg = JSON.parse(readStore(STORAGE_KEYS.HERO_BG, 'null'));
       if (savedBg && savedBg.dataUrl) {
         applyHeroDataUrl(savedBg.dataUrl, savedBg.metaText, savedBg.activePresetIndex);
       }
@@ -1103,7 +1392,10 @@
         }
       }
       document.getElementById('auth-view').classList.remove('hidden');
-    });
+    }
+
+    window.addEventListener('DOMContentLoaded', bootApp);
+    window.addEventListener('pageshow', renderAnnouncementBar);
   </script>
 </body>
 </html>
