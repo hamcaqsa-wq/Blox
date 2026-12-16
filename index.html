@@ -436,6 +436,13 @@
           </svg>
         </button>
 
+        <button onclick="navigateTab('settings')" class="p-1.5 text-zinc-700 hover:bg-zinc-100 rounded-full transition" title="ตั้งค่า (Settings)">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+
         <div class="flex items-center gap-1 text-zinc-800 font-semibold px-1 text-xs sm:text-sm">
           <span class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-sm border-2 border-zinc-700 inline-block rotate-12 shrink-0"></span>
           <span id="userBalance">0</span>
@@ -498,6 +505,7 @@
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-1.5">
                 <span id="sideDisplayName" class="text-sm font-bold text-zinc-900 truncate">BLOX_User</span>
+                <span id="sidePlusBadge" class="text-[10px] bg-sky-500 text-white font-extrabold px-1 rounded" title="BLOX Plus Active">💠</span>
                 <span id="sideOwnerTag" class="hidden text-[10px] bg-amber-400 text-zinc-950 font-extrabold px-1 rounded">👑</span>
               </div>
               <div id="sideHandle" class="text-xs text-zinc-500 truncate">@blox_user</div>
@@ -515,8 +523,9 @@
             <button onclick="navigateTab('profile')" data-tab="profile" class="side-link w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-zinc-100 transition">
               <span>👤</span> โปรไฟล์
             </button>
-            <button onclick="navigateTab('plus')" data-tab="plus" class="side-link w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-zinc-100 transition">
-              <span>💠</span> BLOX Plus
+            <button onclick="navigateTab('plus')" data-tab="plus" class="side-link w-full flex items-center justify-between px-3 py-2 rounded-lg hover:bg-zinc-100 transition">
+              <span class="flex items-center gap-3"><span>💠</span> BLOX Plus</span>
+              <span class="bg-emerald-100 text-emerald-800 text-[10px] font-extrabold px-1.5 py-0.5 rounded">FREE</span>
             </button>
             <button onclick="navigateTab('messages')" data-tab="messages" class="side-link w-full flex items-center justify-between px-3 py-2 rounded-lg hover:bg-zinc-100 transition">
               <span class="flex items-center gap-3"><span>💬</span> ข้อความ</span>
@@ -539,6 +548,9 @@
             </button>
             <button onclick="navigateTab('blog')" data-tab="blog" class="side-link w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-zinc-100 transition">
               <span>📰</span> ห้องข่าว
+            </button>
+            <button onclick="navigateTab('settings')" data-tab="settings" class="side-link w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-zinc-100 transition">
+              <span>⚙️</span> ตั้งค่า (Settings)
             </button>
           </nav>
         </div>
@@ -578,6 +590,234 @@
             <p class="text-xs text-zinc-500 leading-relaxed">
               บัญชีของคุณถูกบันทึกไว้ถาวรแล้ว แม้จะรีเฟรชหน้าเว็บหรือปิดเบราว์เซอร์แล้วเปิดใหม่ ระบบจะเข้าสู่บัญชีให้ทันทีโดยไม่ต้องล็อกอินซ้ำ (จนกว่าจะกดปุ่มออกจากระบบ)
             </p>
+          </div>
+        </div>
+
+        <!-- แท็บ: 💠 BLOX Plus (เปิดใช้งานฟรี 0 บาท ทุกบัญชี) -->
+        <div id="tab-plus" class="tab-content hidden space-y-5">
+          <div class="bg-gradient-to-r from-zinc-900 via-slate-900 to-sky-950 text-white rounded-2xl p-6 sm:p-8 shadow-lg border border-sky-500/30 relative overflow-hidden">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
+              <div class="space-y-2">
+                <div class="inline-flex items-center gap-2 bg-sky-500/20 border border-sky-400/40 text-sky-300 text-xs font-extrabold px-3 py-1 rounded-full">
+                  <span>💠</span> BLOX PLUS MEMBERSHIP · เปิดใช้งานทุกบัญชี
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-black tracking-tight">BLOX Plus — ฟรี 0 บาท</h1>
+                <p class="text-xs sm:text-sm text-zinc-300 max-w-xl">
+                  เปิดสิทธิ์สมาชิก BLOX Plus ให้กับบัญชีของคุณและทุกบัญชีในระบบโดยอัตโนมัติ ไม่มีค่าใช้จ่าย (0 บาท)
+                </p>
+              </div>
+              <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-xl p-4 text-center shrink-0">
+                <div class="text-xs text-zinc-300">ค่าบริการสมาชิก</div>
+                <div class="text-3xl font-black text-emerald-400 my-0.5">฿0</div>
+                <span id="plusStatusBadge" class="inline-block bg-emerald-500 text-zinc-950 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">
+                  ✓ เปิดใช้งานแล้ว
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- สิทธิประโยชน์ของ BLOX Plus -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white border border-zinc-200 rounded-xl p-4 space-y-1.5">
+              <div class="text-xl">💠</div>
+              <h3 class="text-sm font-bold text-zinc-900">ตราสัญลักษณ์ BLOX Plus</h3>
+              <p class="text-xs text-zinc-500">แสดงตรา 💠 ข้างชื่อโปรไฟล์ของคุณให้เพื่อนทุกคนเห็นฟรีทันที</p>
+            </div>
+            <div class="bg-white border border-zinc-200 rounded-xl p-4 space-y-1.5">
+              <div class="text-xl">🎁</div>
+              <h3 class="text-sm font-bold text-zinc-900">รับโบนัสเหรียญ Blox ฟรี</h3>
+              <p class="text-xs text-zinc-500">กดรับโบนัส Blox รายวันสำหรับสมาชิก Plus ได้ฟรี 0 บาท</p>
+            </div>
+            <div class="bg-white border border-zinc-200 rounded-xl p-4 space-y-1.5">
+              <div class="text-xl">🔄</div>
+              <h3 class="text-sm font-bold text-zinc-900">ปลดล็อกระบบแลกเปลี่ยน</h3>
+              <p class="text-xs text-zinc-500">เข้าถึงระบบ Trade และมาร์เก็ตเพลสครบทุกฟีเจอร์โดยไม่เสียค่าธรรมเนียม</p>
+            </div>
+          </div>
+
+          <div class="bg-white border border-zinc-200 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-sm font-bold text-zinc-900">สถานะสิทธิ์ของคุณ: <span id="plusAccountLabel" class="text-sky-600">เปิดใช้งาน BLOX Plus (0 บาท)</span></h2>
+              <p class="text-xs text-zinc-500 mt-0.5">ทุกบัญชีที่สมัครใหม่หรือบัญชีเดิมจะได้รับสิทธิ์ BLOX Plus 0 บาทอัตโนมัติ</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="claimPlusDailyBonus()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold px-4 py-2.5 rounded-lg transition shadow-sm">
+                🎁 รับโบนัส +250 Blox (ฟรี 0 บาท)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- แท็บ: ⚙️ ตั้งค่าสไตล์ Roblox (Roblox-style Settings) -->
+        <div id="tab-settings" class="tab-content hidden space-y-4">
+          <div class="flex items-center justify-between">
+            <h1 class="text-xl sm:text-2xl font-extrabold text-zinc-900">การตั้งค่าของฉัน (My Settings)</h1>
+            <span class="text-xs font-semibold text-zinc-500">BLOX Account Settings</span>
+          </div>
+
+          <div class="bg-white border border-zinc-200 rounded-xl overflow-hidden flex flex-col md:flex-row min-h-[420px]">
+            <!-- เมนูย่อยด้านซ้ายสไตล์ Roblox Settings -->
+            <div class="w-full md:w-52 bg-zinc-50/80 border-b md:border-b-0 md:border-r border-zinc-200 p-2 flex md:flex-col gap-1 overflow-x-auto shrink-0">
+              <button type="button" onclick="switchSettingsSubtab('account-info')" data-subtab="account-info"
+                class="settings-sub-btn text-left px-3.5 py-2.5 rounded-lg text-xs font-bold bg-white text-zinc-900 shadow-sm border border-zinc-200/80 whitespace-nowrap">
+                ข้อมูลบัญชี (Account Info)
+              </button>
+              <button type="button" onclick="switchSettingsSubtab('security')" data-subtab="security"
+                class="settings-sub-btn text-left px-3.5 py-2.5 rounded-lg text-xs font-semibold text-zinc-600 hover:bg-zinc-100 whitespace-nowrap">
+                ความปลอดภัย (Security)
+              </button>
+              <button type="button" onclick="switchSettingsSubtab('privacy')" data-subtab="privacy"
+                class="settings-sub-btn text-left px-3.5 py-2.5 rounded-lg text-xs font-semibold text-zinc-600 hover:bg-zinc-100 whitespace-nowrap">
+                ความเป็นส่วนตัว (Privacy)
+              </button>
+              <button type="button" onclick="switchSettingsSubtab('appearance')" data-subtab="appearance"
+                class="settings-sub-btn text-left px-3.5 py-2.5 rounded-lg text-xs font-semibold text-zinc-600 hover:bg-zinc-100 whitespace-nowrap">
+                ธีมและการแสดงผล
+              </button>
+            </div>
+
+            <!-- เนื้อหาแต่ละหมวดหมู่ตั้งค่า -->
+            <div class="flex-1 p-5 sm:p-6 space-y-6">
+              <!-- 1. ข้อมูลบัญชี (Account Info) -->
+              <div id="settings-panel-account-info" class="settings-panel space-y-5">
+                <div>
+                  <h2 class="text-base font-extrabold text-zinc-900 mb-3">ข้อมูลบัญชี (Account Info)</h2>
+                  <div class="divide-y divide-zinc-100 border border-zinc-200 rounded-xl px-4 bg-zinc-50/40 text-xs">
+                    <!-- ชื่อแสดงผล -->
+                    <div class="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div>
+                        <div class="text-zinc-500 font-medium">ชื่อแสดงผล (Display Name)</div>
+                        <div id="setDisplayNameText" class="font-bold text-zinc-900 text-sm mt-0.5">-</div>
+                      </div>
+                      <div class="flex items-center gap-2">
+                        <input type="text" id="setDisplayNameInput" placeholder="ชื่อแสดงผลใหม่"
+                          class="bg-white border border-zinc-300 rounded-lg px-2.5 py-1.5 text-xs text-zinc-800 focus:outline-none focus:border-zinc-900">
+                        <button type="button" onclick="updateAccountDisplayName()" class="bg-zinc-900 hover:bg-zinc-700 text-white font-bold px-3 py-1.5 rounded-lg transition">
+                          บันทึก
+                        </button>
+                      </div>
+                    </div>
+
+                    <!-- ชื่อผู้ใช้ -->
+                    <div class="py-3.5 flex items-center justify-between">
+                      <div>
+                        <div class="text-zinc-500 font-medium">ชื่อผู้ใช้ (Username)</div>
+                        <div id="setUsernameText" class="font-bold text-zinc-900 text-sm mt-0.5">-</div>
+                      </div>
+                      <span class="text-[11px] text-zinc-400 font-medium">ไม่สามารถเปลี่ยนได้</span>
+                    </div>
+
+                    <!-- สถานะ BLOX Plus -->
+                    <div class="py-3.5 flex items-center justify-between">
+                      <div>
+                        <div class="text-zinc-500 font-medium">สมาชิกภาพ (Membership)</div>
+                        <div class="font-bold text-sky-600 text-sm mt-0.5">💠 BLOX Plus (เปิดใช้งานฟรี 0 บาท)</div>
+                      </div>
+                      <span class="bg-emerald-100 text-emerald-800 font-bold px-2.5 py-1 rounded-md">Active · ฿0</span>
+                    </div>
+
+                    <!-- วันเกิด / ภาษา -->
+                    <div class="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div>
+                        <div class="text-zinc-500 font-medium">ภาษาของระบบ (Language)</div>
+                        <div class="font-bold text-zinc-900 mt-0.5">ไทย (ประเทศไทย)</div>
+                      </div>
+                      <select id="setLangSelect" onchange="saveUserSetting('lang', this.value)" class="bg-white border border-zinc-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-zinc-800">
+                        <option value="th">ไทย (ประเทศไทย)</option>
+                        <option value="en">English (US)</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- ปิดบัญชีในหน้าตั้งค่า -->
+                <div class="pt-3 border-t border-zinc-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <div class="text-xs font-bold text-red-700">ปิดบัญชีผู้ใช้ (Deactivate / Delete Account)</div>
+                    <div class="text-[11px] text-zinc-500">ลบบัญชีนี้ออกจากระบบถาวร</div>
+                  </div>
+                  <button type="button" onclick="deleteOwnAccount()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg transition shrink-0">
+                    ปิดบัญชีของฉัน
+                  </button>
+                </div>
+              </div>
+
+              <!-- 2. ความปลอดภัย (Security) -->
+              <div id="settings-panel-security" class="settings-panel hidden space-y-4">
+                <h2 class="text-base font-extrabold text-zinc-900">ความปลอดภัย (Security)</h2>
+                <div class="border border-zinc-200 rounded-xl p-4 space-y-3 bg-zinc-50/40 text-xs">
+                  <div class="font-bold text-zinc-800">เปลี่ยนรหัสผ่าน (Change Password)</div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <input type="password" id="setOldPass" placeholder="รหัสผ่านปัจจุบัน"
+                      class="bg-white border border-zinc-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-zinc-900">
+                    <input type="password" id="setNewPass" placeholder="รหัสผ่านใหม่ (อย่างน้อย 8 ตัว)"
+                      class="bg-white border border-zinc-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-zinc-900">
+                  </div>
+                  <button type="button" onclick="updateAccountPassword()" class="bg-zinc-900 hover:bg-zinc-700 text-white font-bold px-4 py-2 rounded-lg transition">
+                    อัปเดตรหัสผ่าน
+                  </button>
+                </div>
+
+                <div class="border border-zinc-200 rounded-xl p-4 flex items-center justify-between text-xs">
+                  <div>
+                    <div class="font-bold text-zinc-900">การยืนยันตัวตน 2 ขั้นตอน (2-Step Verification)</div>
+                    <div class="text-zinc-500 mt-0.5">ปกป้องบัญชีด้วย BLOX Shield อัตโนมัติ</div>
+                  </div>
+                  <input type="checkbox" id="set2FA" checked onchange="saveUserSetting('twoFA', this.checked)" class="w-4 h-4 accent-zinc-900 cursor-pointer">
+                </div>
+              </div>
+
+              <!-- 3. ความเป็นส่วนตัว (Privacy) -->
+              <div id="settings-panel-privacy" class="settings-panel hidden space-y-4">
+                <h2 class="text-base font-extrabold text-zinc-900">ความเป็นส่วนตัว (Privacy)</h2>
+                <div class="divide-y divide-zinc-200 border border-zinc-200 rounded-xl px-4 text-xs">
+                  <div class="py-3.5 flex items-center justify-between gap-3">
+                    <div>
+                      <div class="font-bold text-zinc-900">ใครสามารถส่งข้อความหาฉันได้บ้าง</div>
+                      <div class="text-zinc-500 mt-0.5">กำหนดสิทธิ์การแชทใน BLOX</div>
+                    </div>
+                    <select id="setChatPrivacy" onchange="saveUserSetting('chatPrivacy', this.value)" class="bg-white border border-zinc-300 rounded-lg px-2.5 py-1.5 font-semibold">
+                      <option value="everyone">ทุกคน (Everyone)</option>
+                      <option value="friends">เพื่อนเท่านั้น (Friends)</option>
+                      <option value="noone">ไม่มีใคร (No one)</option>
+                    </select>
+                  </div>
+                  <div class="py-3.5 flex items-center justify-between gap-3">
+                    <div>
+                      <div class="font-bold text-zinc-900">ใครสามารถดูคลังไอเท็มของฉันได้บ้าง</div>
+                      <div class="text-zinc-500 mt-0.5">การมองเห็น Inventory และรายการแลกเปลี่ยน</div>
+                    </div>
+                    <select id="setInvPrivacy" onchange="saveUserSetting('invPrivacy', this.value)" class="bg-white border border-zinc-300 rounded-lg px-2.5 py-1.5 font-semibold">
+                      <option value="everyone">ทุกคน (Everyone)</option>
+                      <option value="friends">เพื่อนเท่านั้น (Friends)</option>
+                      <option value="noone">ไม่มีใคร (No one)</option>
+                    </select>
+                  </div>
+                  <div class="py-3.5 flex items-center justify-between gap-3">
+                    <div>
+                      <div class="font-bold text-zinc-900">แสดงสถานะออนไลน์ (Online Status)</div>
+                      <div class="text-zinc-500 mt-0.5">ให้เพื่อนเห็นเมื่อคุณกำลังใช้งาน BLOX</div>
+                    </div>
+                    <input type="checkbox" id="setOnlineStatus" checked onchange="saveUserSetting('onlineStatus', this.checked)" class="w-4 h-4 accent-zinc-900 cursor-pointer">
+                  </div>
+                </div>
+              </div>
+
+              <!-- 4. ธีมและการแสดงผล -->
+              <div id="settings-panel-appearance" class="settings-panel hidden space-y-4">
+                <h2 class="text-base font-extrabold text-zinc-900">ธีมและการแสดงผล (Theme)</h2>
+                <div class="border border-zinc-200 rounded-xl p-4 flex items-center justify-between text-xs">
+                  <div>
+                    <div class="font-bold text-zinc-900">โหมดสีพื้นหลังแอป (Theme)</div>
+                    <div class="text-zinc-500 mt-0.5">เลือกโทนสีสว่าง (Light) หรือโทนเข้ม (Dark)</div>
+                  </div>
+                  <select id="setThemeSelect" onchange="applyAppTheme(this.value)" class="bg-white border border-zinc-300 rounded-lg px-3 py-1.5 font-semibold">
+                    <option value="light">สว่าง (Light Mode)</option>
+                    <option value="dark">เข้ม (Dark Mode)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -679,17 +919,17 @@
         <span>🏠</span>
         <span>หน้าหลัก</span>
       </button>
+      <button onclick="navigateTab('plus')" class="flex flex-col items-center gap-0.5 px-2 py-0.5 text-sky-700 font-bold">
+        <span>💠</span>
+        <span>Plus ฟรี</span>
+      </button>
       <button id="mobileBottomOwnerBtn" onclick="navigateTab('owner')" class="hidden flex-col items-center gap-0.5 px-2 py-0.5 text-amber-700 font-bold">
         <span>👑</span>
         <span>Owner</span>
       </button>
-      <button onclick="navigateTab('profile')" class="flex flex-col items-center gap-0.5 px-2 py-0.5">
-        <span>👤</span>
-        <span>โปรไฟล์</span>
-      </button>
-      <button onclick="downloadApkFile('mobile-bottom')" class="flex flex-col items-center gap-0.5 px-2 py-0.5 text-emerald-700">
-        <span>⬇️</span>
-        <span>โหลด APK</span>
+      <button onclick="navigateTab('settings')" class="flex flex-col items-center gap-0.5 px-2 py-0.5">
+        <span>⚙️</span>
+        <span>ตั้งค่า</span>
       </button>
       <button onclick="deleteOwnAccount()" class="flex flex-col items-center gap-0.5 px-2 py-0.5 text-red-600">
         <span>🗑️</span>
@@ -699,237 +939,15 @@
   </div>
 
   <script>
-    // ใส่ลิงก์ไฟล์ .apk จริงของคุณตรงนี้ (ถ้าปล่อยว่าง ระบบจะสร้างไฟล์ตัวอย่างให้โหลดทดสอบ)
-    const APK_DOWNLOAD_URL = '';
-    const APK_FILE_NAME = 'BLOX-1.0.apk';
-
-    const STORAGE_KEYS = {
-      USERS: 'blox_users_v1',
-      SESSION: 'blox_session_v1',
-      ANNOUNCEMENT: 'blox_announcement_v1',
-      ANNOUNCEMENT_META: 'blox_announcement_meta_v1',
-      ALLOW_SIGNUP: 'blox_allow_signup_v1',
-      HERO_BG: 'blox_hero_bg_v1',
-      SEARCH_DRAFT: 'blox_search_draft_v1',
-      ACTIVE_TAB: 'blox_active_tab_v1'
-    };
-
-    let captchaVerified = false;
-    let toastTimer = null;
-
-    // ฟังก์ชันอ่าน-เขียนที่รองรับทั้ง localStorage และ fallback กันหลุดเมื่อรีเฟรชหรืออัปเดตหน้าเว็บ
-    function readStore(key, fallback) {
-      try {
-        const val = localStorage.getItem(key);
-        if (val !== null) return val;
-      } catch (e) {}
-      try {
-        const nameData = JSON.parse(window.name || '{}');
-        if (nameData && key in nameData) return nameData[key];
-      } catch (e) {}
-      return fallback;
-    }
-
-    function writeStore(key, value) {
-      try {
-        localStorage.setItem(key, value);
-      } catch (e) {}
-      try {
-        const nameData = JSON.parse(window.name || '{}');
-        nameData[key] = value;
-        window.name = JSON.stringify(nameData);
-      } catch (e) {}
-    }
-
-    function removeStore(key) {
-      try {
-        localStorage.removeItem(key);
-      } catch (e) {}
-      try {
-        const nameData = JSON.parse(window.name || '{}');
-        delete nameData[key];
-        window.name = JSON.stringify(nameData);
-      } catch (e) {}
-    }
-
-    function getUsers() {
-      return JSON.parse(readStore(STORAGE_KEYS.USERS, '[]'));
-    }
-
-    function saveUsers(users) {
-      writeStore(STORAGE_KEYS.USERS, JSON.stringify(users));
-    }
-
-    function getCurrentSession() {
-      return JSON.parse(readStore(STORAGE_KEYS.SESSION, 'null'));
-    }
-
-    function setCurrentSession(username) {
-      writeStore(STORAGE_KEYS.SESSION, JSON.stringify({ username }));
-    }
-
-    function clearCurrentSession() {
-      removeStore(STORAGE_KEYS.SESSION);
-      removeStore(STORAGE_KEYS.ACTIVE_TAB);
-    }
-
-    function isOwnerUser(user) {
-      return user && user.username && user.username.trim().toUpperCase() === 'BLOX';
-    }
-
-    function downloadApkFile(source) {
-      if (APK_DOWNLOAD_URL) {
-        const a = document.createElement('a');
-        a.href = APK_DOWNLOAD_URL;
-        a.download = APK_FILE_NAME;
-        a.target = '_blank';
-        a.rel = 'noopener noreferrer';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-      } else {
-        const payload = `BLOX Android Package Placeholder\nVersion: 1.0\nSource: ${source}\nGenerated: ${new Date().toISOString()}`;
-        const blob = new Blob([payload], { type: 'application/vnd.android.package-archive' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = APK_FILE_NAME;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1500);
-      }
-      showToast('ดาวน์โหลดไฟล์ APK', `กำลังดาวน์โหลด ${APK_FILE_NAME} — เปิดไฟล์จากโฟลเดอร์ Download เพื่อติดตั้ง`);
-    }
-
-    function showToast(title, message) {
-      const toast = document.getElementById('toastNotify');
-      document.getElementById('toastNotifyTitle').textContent = title;
-      document.getElementById('toastNotifyText').textContent = message;
-      toast.classList.remove('hidden', 'toast-show');
-      void toast.offsetWidth;
-      toast.classList.add('toast-show');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(closeToast, 6000);
-    }
-
-    function closeToast() {
-      document.getElementById('toastNotify').classList.add('hidden');
-    }
-
-    function showAuthAlert(msg, type = 'error') {
-      const box = document.getElementById('authAlert');
-      box.textContent = msg;
-      box.className = 'mb-4 p-3 rounded-lg text-xs font-medium ' + (
-        type === 'error'
-          ? 'bg-red-500/15 border border-red-500/40 text-red-300'
-          : 'bg-emerald-500/15 border border-emerald-500/40 text-emerald-300'
-      );
-      box.classList.remove('hidden');
-    }
-
-    function hideAuthAlert() {
-      document.getElementById('authAlert').classList.add('hidden');
-    }
-
-    function togglePassword(id) {
-      const input = document.getElementById(id);
-      input.type = input.type === 'password' ? 'text' : 'password';
-    }
-
-    function verifyCaptcha() {
-      if (captchaVerified) return;
-      document.getElementById('captchaSpinner').classList.add('hidden');
-      const checkBox = document.getElementById('captchaCheck');
-      checkBox.className = 'w-5 h-5 rounded bg-blue-600 border-2 border-blue-600 flex items-center justify-center text-white text-xs font-bold';
-      checkBox.innerHTML = '✓';
-      document.getElementById('captchaText').textContent = 'Verified';
-      captchaVerified = true;
-    }
-
-    function switchAuthMode(mode) {
-      hideAuthAlert();
-      const allowSignup = readStore(STORAGE_KEYS.ALLOW_SIGNUP, 'true') !== 'false';
-      if (mode === 'signup' && !allowSignup) {
-        showAuthAlert('ขณะนี้เจ้าของระบบปิดรับสมัครสมาชิกชั่วคราว');
-        return;
-      }
-      const isSignup = mode === 'signup';
-      document.getElementById('login-box').classList.toggle('hidden', isSignup);
-      document.getElementById('signup-box').classList.toggle('hidden', !isSignup);
-      document.getElementById('toSignupLink').classList.toggle('hidden', isSignup);
-      document.getElementById('toLoginLink').classList.toggle('hidden', !isSignup);
-    }
-
-    function checkDuplicateUsername(val) {
-      const statusEl = document.getElementById('usernameStatus');
-      const trimmed = val.trim();
-      if (!trimmed) {
-        statusEl.classList.add('hidden');
-        return;
-      }
-      const exists = getUsers().some(u => u.username.toLowerCase() === trimmed.toLowerCase());
-      statusEl.classList.remove('hidden');
-      if (exists) {
-        statusEl.textContent = 'ชื่อผู้ใช้นี้มีอยู่แล้วในระบบ';
-        statusEl.className = 'text-[11px] mt-1 text-red-400';
-      } else {
-        statusEl.textContent = trimmed.toUpperCase() === 'BLOX'
-          ? 'ชื่อเจ้าของระบบ BLOX (ได้รับสิทธิ์ Owner อัตโนมัติ)'
-          : 'สามารถใช้ชื่อผู้ใช้นี้ได้';
-        statusEl.className = 'text-[11px] mt-1 text-emerald-400';
-      }
-    }
-
-    function initBirthdaySelects() {
-      const daySel = document.getElementById('birthDay');
-      const yearSel = document.getElementById('birthYear');
-      daySel.innerHTML = '<option value="" disabled selected>Day</option>';
-      for (let d = 1; d <= 31; d++) {
-        daySel.innerHTML += `<option value="${d}">${d}</option>`;
-      }
-      yearSel.innerHTML = '<option value="" disabled selected>Year</option>';
-      for (let y = 2020; y >= 1960; y--) {
-        yearSel.innerHTML += `<option value="${y}">${y}</option>`;
-      }
-    }
-
-    document.getElementById('signupForm').addEventListener('submit', function(e) {
-      e.preventDefault();
-      hideAuthAlert();
-
-      const allowSignup = readStore(STORAGE_KEYS.ALLOW_SIGNUP, 'true') !== 'false';
-      if (!allowSignup) {
-        showAuthAlert('ขณะนี้เจ้าของระบบปิดรับสมัครสมาชิกชั่วคราว');
-        return;
-      }
-
-      const username = document.getElementById('regUsername').value.trim();
-      const displayName = document.getElementById('regDisplay').value.trim() || username;
-      const password = document.getElementById('regPassword').value;
-      const confirm = document.getElementById('regConfirm').value;
-
-      if (!username) {
-        showAuthAlert('กรุณากรอก Username');
-        return;
-      }
-      if (password !== confirm) {
-        showAuthAlert('รหัสผ่านและการยืนยันรหัสผ่านไม่ตรงกัน');
-        return;
-      }
-
-      const users = getUsers();
-      if (users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
-        showAuthAlert('Username นี้ถูกใช้งานแล้ว');
-        return;
-      }
-
+// ... existing code ... -->
       const newUser = {
         username,
         displayName,
         password,
         balance: username.toUpperCase() === 'BLOX' ? 999999 : 100,
-        banned: false
+        banned: false,
+        bloxPlus: true,
+        plusPrice: 0
       };
 
       users.push(newUser);
@@ -937,171 +955,144 @@
       setCurrentSession(newUser.username);
       enterApp(newUser);
     });
-
-    document.getElementById('loginForm').addEventListener('submit', function(e) {
-      e.preventDefault();
-      hideAuthAlert();
-
-      const username = document.getElementById('loginUsername').value.trim();
-      const password = document.getElementById('loginPassword').value;
-
-      const user = getUsers().find(
-        u => u.username.toLowerCase() === username.toLowerCase() && u.password === password
-      );
-
-      if (!user) {
-        showAuthAlert('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง');
-        return;
-      }
-      if (user.banned) {
-        showAuthAlert('บัญชีนี้ถูกระงับการใช้งานโดยเจ้าของระบบ');
-        return;
-      }
-
-      setCurrentSession(user.username);
-      enterApp(user);
-    });
-
-    function showSavedAccounts() {
-      const users = getUsers();
-      if (!users.length) {
-        showAuthAlert('ยังไม่มีบัญชีที่บันทึกไว้ในเครื่องนี้');
-        return;
-      }
-      showAuthAlert('บัญชีในเครื่อง: ' + users.map(u => `${u.username} (${u.password})`).join(' | '), 'success');
-    }
-
-    function logoutUser() {
-      clearCurrentSession();
-      toggleMobileDrawer(false);
-      document.getElementById('app-view').classList.add('hidden');
-      document.getElementById('auth-view').classList.remove('hidden');
-      switchAuthMode('login');
-    }
-
-    function deleteOwnAccount() {
-      const session = getCurrentSession();
-      if (!session || !session.username) return;
-
-      const users = getUsers();
-      const targetIndex = users.findIndex(u => u.username === session.username);
-      if (targetIndex === -1) return;
-
-      const targetUser = users[targetIndex];
-      const confirmed = confirm(`ยืนยันการปิดบัญชี "${targetUser.username}" ถาวรใช่หรือไม่? ข้อมูลบัญชีนี้จะถูกลบออกจากเครื่องทันที`);
-      if (!confirmed) return;
-
-      users.splice(targetIndex, 1);
-      saveUsers(users);
-      clearCurrentSession();
-      toggleMobileDrawer(false);
-
-      document.getElementById('app-view').classList.add('hidden');
-      document.getElementById('auth-view').classList.remove('hidden');
-      switchAuthMode('login');
-      showAuthAlert(`ปิดบัญชี "${targetUser.username}" เรียบร้อยแล้ว`, 'success');
-    }
-
-    function toggleMobileDrawer(open) {
-      const drawer = document.getElementById('mobileDrawer');
-      const backdrop = document.getElementById('mobileDrawerBackdrop');
-      if (open) {
-        backdrop.classList.remove('hidden');
-        drawer.classList.remove('-translate-x-full');
-      } else {
-        backdrop.classList.add('hidden');
-        drawer.classList.add('-translate-x-full');
-      }
-    }
-
-    function syncMobileMenu() {
-      const sideMenu = document.getElementById('sideNavMenu');
-      const mobileMenu = document.getElementById('mobileNavMenu');
-      if (sideMenu && mobileMenu) {
-        mobileMenu.innerHTML = sideMenu.innerHTML;
-      }
-    }
-
-    function enterApp(user) {
-      document.getElementById('auth-view').classList.add('hidden');
-      document.getElementById('app-view').classList.remove('hidden');
-
-      const initial = (user.displayName || user.username || 'B').charAt(0).toUpperCase();
-      document.getElementById('navAvatarInitial').textContent = initial;
-      document.getElementById('sideAvatarInitial').textContent = initial;
-      document.getElementById('mobileAvatarInitial').textContent = initial;
-
-      document.getElementById('navUsername').textContent = user.displayName || user.username;
-      document.getElementById('sideDisplayName').textContent = user.displayName || user.username;
-      document.getElementById('mobileDisplayName').textContent = user.displayName || user.username;
-
-      document.getElementById('sideHandle').textContent = '@' + user.username.toLowerCase();
-      document.getElementById('mobileHandle').textContent = '@' + user.username.toLowerCase();
-
+// ... existing code ... -->
       document.getElementById('userBalance').textContent = Number(user.balance || 0).toLocaleString();
       document.getElementById('profileSummaryText').textContent =
-        `ชื่อผู้ใช้: ${user.username} | ชื่อแสดงผล: ${user.displayName} | เหรียญ Blox: ${Number(user.balance || 0).toLocaleString()}`;
+        `ชื่อผู้ใช้: ${user.username} | ชื่อแสดงผล: ${user.displayName} | สมาชิก: 💠 BLOX Plus (0 บาท) | เหรียญ Blox: ${Number(user.balance || 0).toLocaleString()}`;
+
+      // เปิดใช้งาน BLOX Plus 0 บาทให้ทุกบัญชีอัตโนมัติ
+      ensureAllUsersBloxPlus();
+      document.getElementById('plusAccountLabel').textContent = `${user.displayName} (@${user.username}) — เปิดใช้งานฟรี 0 บาท`;
+
+      // เติมข้อมูลในหน้า Settings สไตล์ Roblox
+      document.getElementById('setDisplayNameText').textContent = user.displayName || user.username;
+      document.getElementById('setDisplayNameInput').value = user.displayName || user.username;
+      document.getElementById('setUsernameText').textContent = '@' + user.username;
+      loadUserSettingsToUI();
 
       const owner = isOwnerUser(user);
-      document.getElementById('navOwnerBadge').classList.toggle('hidden', !owner);
-      document.getElementById('sideOwnerTag').classList.toggle('hidden', !owner);
-      document.getElementById('mobileOwnerTag').classList.toggle('hidden', !owner);
-      document.getElementById('ownerMenuBtn').classList.toggle('hidden', !owner);
-      document.getElementById('quickOwnerBtn').classList.toggle('hidden', !owner);
-      const mobOwnerBtn = document.getElementById('mobileBottomOwnerBtn');
-      mobOwnerBtn.classList.toggle('hidden', !owner);
-      mobOwnerBtn.classList.toggle('flex', owner);
-
-      syncMobileMenu();
-
-      if (owner) {
-        renderOwnerPanel();
-      }
-      const savedTab = readStore(STORAGE_KEYS.ACTIVE_TAB, 'home');
-      navigateTab(savedTab === 'owner' && !owner ? 'home' : savedTab);
-    }
-
-    const TAB_TITLES = {
-      plus: '💠 BLOX Plus',
-      messages: '💬 ข้อความ',
-      friends: '👥 เพื่อน',
-      avatar: '👕 อวาตาร์',
-      inventory: '🎒 คลังไอเท็ม',
-      trade: '🔄 การแลกเปลี่ยน',
-      groups: '🏛️ ชุมชน',
-      blog: '📰 ห้องข่าว',
-      charts: '📊 อันดับ',
-      marketplace: '🛒 มาร์เก็ตเพลส',
-      create: '🛠️ สร้างสรรค์',
-      currency: '💎 Blox'
-    };
-
-    function navigateTab(tabName) {
-      toggleMobileDrawer(false);
-      writeStore(STORAGE_KEYS.ACTIVE_TAB, tabName);
-
-      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-      const directTab = document.getElementById('tab-' + tabName);
-      if (directTab) {
-        directTab.classList.remove('hidden');
-      } else {
-        document.getElementById('placeholderTitle').textContent = TAB_TITLES[tabName] || tabName;
-        document.getElementById('tab-placeholder').classList.remove('hidden');
-      }
-
-      document.querySelectorAll('.side-link').forEach(btn => {
-        if (btn.dataset.tab !== 'owner') {
-          btn.classList.remove('bg-zinc-100', 'text-black', 'font-semibold');
-        }
-      });
-      document.querySelectorAll(`.side-link[data-tab="${tabName}"]`).forEach(activeBtn => {
-        if (tabName !== 'owner') {
-          activeBtn.classList.add('bg-zinc-100', 'text-black', 'font-semibold');
-        }
-      });
-
+// ... existing code ... -->
       if (tabName === 'owner') {
         renderOwnerPanel();
+      }
+      if (tabName === 'settings') {
+        loadUserSettingsToUI();
+      }
+    }
+
+    // === ระบบ BLOX Plus ฟรี 0 บาท สำหรับทุกบัญชี ===
+    function ensureAllUsersBloxPlus() {
+      const users = getUsers();
+      let changed = false;
+      users.forEach(u => {
+        if (u.bloxPlus !== true || u.plusPrice !== 0) {
+          u.bloxPlus = true;
+          u.plusPrice = 0;
+          changed = true;
+        }
+      });
+      if (changed) saveUsers(users);
+    }
+
+    function claimPlusDailyBonus() {
+      const session = getCurrentSession();
+      if (!session || !session.username) return;
+      const todayKey = 'blox_plus_bonus_' + session.username + '_' + new Date().toISOString().slice(0, 10);
+      if (readStore(todayKey, '') === '1') {
+        showToast('💠 BLOX Plus', 'คุณรับโบนัส 250 Blox ของวันนี้ไปแล้ว กลับมาใหม่พรุ่งนี้นะครับ!');
+        return;
+      }
+      const users = getUsers();
+      const idx = users.findIndex(u => u.username === session.username);
+      if (idx === -1) return;
+      users[idx].balance = Number(users[idx].balance || 0) + 250;
+      users[idx].bloxPlus = true;
+      saveUsers(users);
+      writeStore(todayKey, '1');
+      document.getElementById('userBalance').textContent = Number(users[idx].balance).toLocaleString();
+      showToast('💠 BLOX Plus (0 บาท)', 'รับโบนัสสมาชิก +250 Blox ฟรีเรียบร้อยแล้ว!');
+    }
+
+    // === ระบบตั้งค่าสไตล์ Roblox (Settings) ===
+    function switchSettingsSubtab(subtab) {
+      document.querySelectorAll('.settings-panel').forEach(p => p.classList.add('hidden'));
+      const target = document.getElementById('settings-panel-' + subtab);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.settings-sub-btn').forEach(btn => {
+        const active = btn.dataset.subtab === subtab;
+        btn.className = active
+          ? 'settings-sub-btn text-left px-3.5 py-2.5 rounded-lg text-xs font-bold bg-white text-zinc-900 shadow-sm border border-zinc-200/80 whitespace-nowrap'
+          : 'settings-sub-btn text-left px-3.5 py-2.5 rounded-lg text-xs font-semibold text-zinc-600 hover:bg-zinc-100 whitespace-nowrap';
+      });
+    }
+
+    function updateAccountDisplayName() {
+      const newName = document.getElementById('setDisplayNameInput').value.trim();
+      if (!newName) return;
+      const session = getCurrentSession();
+      if (!session || !session.username) return;
+      const users = getUsers();
+      const idx = users.findIndex(u => u.username === session.username);
+      if (idx === -1) return;
+
+      users[idx].displayName = newName;
+      saveUsers(users);
+      enterApp(users[idx]);
+      navigateTab('settings');
+      showToast('บันทึกการตั้งค่า', `เปลี่ยนชื่อแสดงผลเป็น "${newName}" เรียบร้อยแล้ว`);
+    }
+
+    function updateAccountPassword() {
+      const oldPass = document.getElementById('setOldPass').value;
+      const newPass = document.getElementById('setNewPass').value;
+      if (newPass.length < 8) {
+        showToast('แจ้งเตือนความปลอดภัย', 'รหัสผ่านใหม่ต้องมีอย่างน้อย 8 ตัวอักษร');
+        return;
+      }
+      const session = getCurrentSession();
+      if (!session || !session.username) return;
+      const users = getUsers();
+      const idx = users.findIndex(u => u.username === session.username);
+      if (idx === -1) return;
+
+      if (users[idx].password !== oldPass) {
+        showToast('แจ้งเตือนความปลอดภัย', 'รหัสผ่านปัจจุบันไม่ถูกต้อง');
+        return;
+      }
+      users[idx].password = newPass;
+      saveUsers(users);
+      document.getElementById('setOldPass').value = '';
+      document.getElementById('setNewPass').value = '';
+      showToast('ความปลอดภัย', 'อัปเดตรหัสผ่านใหม่เรียบร้อยแล้ว');
+    }
+
+    function saveUserSetting(key, val) {
+      const prefs = JSON.parse(readStore('blox_user_prefs_v1', '{}'));
+      prefs[key] = val;
+      writeStore('blox_user_prefs_v1', JSON.stringify(prefs));
+      showToast('บันทึกการตั้งค่า', 'อัปเดตการตั้งค่าบัญชีเรียบร้อยแล้ว');
+    }
+
+    function applyAppTheme(theme) {
+      saveUserSetting('theme', theme);
+      const isDark = theme === 'dark';
+      document.body.classList.toggle('bg-zinc-950', isDark);
+      document.body.classList.toggle('text-zinc-100', isDark);
+      document.body.classList.toggle('bg-[#f2f4f5]', !isDark);
+      document.body.classList.toggle('text-[#191919]', !isDark);
+    }
+
+    function loadUserSettingsToUI() {
+      const prefs = JSON.parse(readStore('blox_user_prefs_v1', '{}'));
+      if (prefs.lang) document.getElementById('setLangSelect').value = prefs.lang;
+      if (typeof prefs.twoFA === 'boolean') document.getElementById('set2FA').checked = prefs.twoFA;
+      if (prefs.chatPrivacy) document.getElementById('setChatPrivacy').value = prefs.chatPrivacy;
+      if (prefs.invPrivacy) document.getElementById('setInvPrivacy').value = prefs.invPrivacy;
+      if (typeof prefs.onlineStatus === 'boolean') document.getElementById('setOnlineStatus').checked = prefs.onlineStatus;
+      if (prefs.theme) {
+        document.getElementById('setThemeSelect').value = prefs.theme;
+        applyAppTheme(prefs.theme);
       }
     }
 
