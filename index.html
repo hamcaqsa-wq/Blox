@@ -112,6 +112,20 @@
       animation: bannerSlideDown 0.35s cubic-bezier(0.16, 1, 0.3, 1);
     }
   </style>
+<style>
+  /* BLOX_REVAMP_APPLIED — ธีมใหม่ทั้งเว็บ */
+  body { background: linear-gradient(180deg, #f8f9fb 0%, #eef0f5 100%) !important; background-attachment: fixed; }
+  .tab-content { animation: bloxFadeUp .28s ease both; }
+  @keyframes bloxFadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .stat-card, #marketGrid > div, #inventoryGrid > div, #gamesGrid > div, #featuredGamesGrid > div { transition: transform .15s ease, box-shadow .15s ease; }
+  .stat-card:hover, #marketGrid > div:hover, #inventoryGrid > div:hover, #gamesGrid > div:hover, #featuredGamesGrid > div:hover { transform: translateY(-3px); box-shadow: 0 12px 26px -10px rgba(0,0,0,.18); }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: #c8cdd6; border-radius: 8px; border: 2px solid transparent; background-clip: content-box; }
+  ::-webkit-scrollbar-thumb:hover { background: #a7aeb9; background-clip: content-box; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  button { transition: transform .1s ease, background-color .15s ease, box-shadow .15s ease; }
+  button:active { transform: scale(.97); }
+</style>
 </head>
 <body class="bg-[#f2f4f5] text-[#191919] min-h-screen overflow-x-hidden">
 
@@ -478,7 +492,7 @@
             </button>
             <button onclick="navigateTab('messages')" data-tab="messages" class="side-link w-full flex items-center justify-between px-3 py-2 rounded-lg hover:bg-zinc-100 transition">
               <span class="flex items-center gap-3"><span>💬</span> ข้อความ</span>
-              <span class="bg-blue-600 text-white text-[11px] font-bold px-1.5 py-0.2 rounded-full">1</span>
+              <span id="messagesCountBadge" class="bg-blue-600 text-white text-[11px] font-bold px-1.5 py-0.2 rounded-full">0</span>
             </button>
             <button onclick="navigateTab('friends')" data-tab="friends" class="side-link w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-zinc-100 transition">
               <span>👥</span> เพื่อน
@@ -523,6 +537,44 @@
             <p class="text-xs text-zinc-500">
               บัญชีของคุณถูกบันทึกไว้ถาวรแล้ว แม้จะรีเฟรชหน้าเว็บหรือปิดเบราว์เซอร์แล้วเปิดใหม่ ระบบจะเข้าสู่บัญชีให้ทันทีโดยไม่ต้องล็อกอินซ้ำ (จนกว่าจะกดปุ่มออกจากระบบ)
             </p>
+          </div>
+
+          <!-- แบนเนอร์ต้อนรับ (REVAMP) -->
+          <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white p-6 md:p-8 shadow-lg">
+            <div class="absolute -right-8 -top-8 w-40 h-40 rounded-full bg-white/10"></div>
+            <div class="absolute -right-16 bottom-0 w-56 h-56 rounded-full bg-white/5"></div>
+            <div class="relative flex items-center gap-4">
+              <div id="homeHeroAvatar" class="w-16 h-16 md:w-20 md:h-20 rounded-2xl bg-white/25 backdrop-blur flex items-center justify-center text-4xl border-2 border-white/40 shrink-0">😀</div>
+              <div class="min-w-0">
+                <p class="text-blue-100 text-xs font-semibold">ยินดีต้อนรับกลับมา 👋</p>
+                <h2 id="homeHeroName" class="text-xl md:text-2xl font-black truncate">Player</h2>
+                <p class="text-blue-100 text-xs mt-1 hidden md:block">เว็บล็อกอินอัตโนมัติ เล่นต่อได้เลย!</p>
+              </div>
+              <div class="ml-auto text-right shrink-0">
+                <p class="text-blue-100 text-[11px] font-semibold">เหรียญ Blox</p>
+                <p id="homeHeroBalance" class="text-2xl md:text-3xl font-black text-amber-300">0</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- สถิติรวม (REVAMP) -->
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div class="stat-card bg-white border border-zinc-200 rounded-xl p-4 flex items-center gap-3 cursor-pointer" onclick="navigateTab('currency')">
+              <div class="w-10 h-10 rounded-lg bg-amber-100 flex items-center justify-center text-xl shrink-0">🪙</div>
+              <div class="min-w-0"><p class="text-[11px] text-zinc-500 font-semibold">เหรียญ Blox</p><p class="text-lg font-black text-zinc-900" id="homeStatCoins">0</p></div>
+            </div>
+            <div class="stat-card bg-white border border-zinc-200 rounded-xl p-4 flex items-center gap-3 cursor-pointer" onclick="navigateTab('friends')">
+              <div class="w-10 h-10 rounded-lg bg-sky-100 flex items-center justify-center text-xl shrink-0">👥</div>
+              <div class="min-w-0"><p class="text-[11px] text-zinc-500 font-semibold">เพื่อน</p><p class="text-lg font-black text-zinc-900" id="homeStatFriends">0</p></div>
+            </div>
+            <div class="stat-card bg-white border border-zinc-200 rounded-xl p-4 flex items-center gap-3 cursor-pointer" onclick="navigateTab('inventory')">
+              <div class="w-10 h-10 rounded-lg bg-emerald-100 flex items-center justify-center text-xl shrink-0">🎒</div>
+              <div class="min-w-0"><p class="text-[11px] text-zinc-500 font-semibold">ไอเท็ม</p><p class="text-lg font-black text-zinc-900" id="homeStatItems">0</p></div>
+            </div>
+            <div class="stat-card bg-white border border-zinc-200 rounded-xl p-4 flex items-center gap-3 cursor-pointer" onclick="navigateTab('groups')">
+              <div class="w-10 h-10 rounded-lg bg-purple-100 flex items-center justify-center text-xl shrink-0">🏛️</div>
+              <div class="min-w-0"><p class="text-[11px] text-zinc-500 font-semibold">กลุ่มที่เข้าร่วม</p><p class="text-lg font-black text-zinc-900" id="homeStatGroups">0</p></div>
+            </div>
           </div>
 
           <!-- เกมแนะนำ (สไตล์ Roblox) -->
@@ -642,19 +694,30 @@
         <!-- แท็บ: โปรไฟล์ -->
         <div id="tab-profile" class="tab-content hidden space-y-5">
           <h1 class="text-2xl font-extrabold text-zinc-900">โปรไฟล์</h1>
-          <div class="bg-white border border-zinc-200 rounded-xl p-6 flex flex-col sm:flex-row items-center gap-5">
-            <div class="w-20 h-20 rounded-full bg-amber-300 border-2 border-zinc-300 flex items-center justify-center text-3xl font-black text-zinc-900" id="profileBigInitial">
-              B
+          <div class="bg-white border border-zinc-200 rounded-2xl overflow-hidden shadow-sm">
+            <div class="h-24 bg-gradient-to-r from-sky-500 via-blue-600 to-indigo-600 relative">
+              <div class="absolute right-4 top-4 bg-white/20 backdrop-blur text-white text-xs font-bold px-3 py-1 rounded-full" id="profileCoinsBadge">0 เหรียญ</div>
+              <div class="absolute -bottom-1 left-0 right-0 h-8 bg-white/10"></div>
             </div>
-            <div class="text-center sm:text-left flex-1">
-              <h2 class="text-xl font-bold text-zinc-900" id="profileDisplay">BLOX_User</h2>
+            <div class="px-6 pb-5 -mt-10">
+              <div id="profileBigInitial" class="w-20 h-20 rounded-full bg-amber-300 border-4 border-white shadow-md flex items-center justify-center text-3xl font-black text-zinc-900">B</div>
+              <h2 class="text-xl font-bold text-zinc-900 mt-2" id="profileDisplay">BLOX_User</h2>
               <p class="text-sm text-zinc-500" id="profileUsername">@blox_user</p>
-              <div class="mt-3 flex flex-wrap justify-center sm:justify-start gap-4 text-xs text-zinc-600">
-                <span><strong>0</strong> เพื่อน</span>
-                <span><strong>0</strong> ผู้ติดตาม</span>
-                <span><strong>0</strong> กำลังติดตาม</span>
+              <div class="mt-3 flex flex-wrap gap-2">
+                <span class="bg-zinc-100 text-zinc-700 text-xs font-semibold px-3 py-1.5 rounded-full"><strong id="profileFriendsCount">0</strong> เพื่อน</span>
+                <span class="bg-zinc-100 text-zinc-700 text-xs font-semibold px-3 py-1.5 rounded-full"><strong id="profileItemsCount">0</strong> ไอเท็ม</span>
+                <span class="bg-zinc-100 text-zinc-700 text-xs font-semibold px-3 py-1.5 rounded-full"><strong id="profileGroupsCount">0</strong> กลุ่ม</span>
               </div>
             </div>
+          </div>
+
+          <!-- ไอเท็ม showcase (REVAMP) -->
+          <div class="bg-white border border-zinc-200 rounded-xl p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-sm font-bold text-zinc-900">🎒 ไอเท็มของฉัน</h2>
+              <button type="button" onclick="navigateTab('marketplace')" class="text-xs font-semibold text-blue-600 hover:underline">ไปซื้อเพิ่ม ›</button>
+            </div>
+            <div id="profileItemsRow" class="flex flex-wrap gap-2"></div>
           </div>
 
           <!-- แก้ไขคำแนะนำตัว (บันทึกอัตโนมัติ) -->
@@ -715,16 +778,7 @@
         <!-- แท็บ: ข้อความ -->
         <div id="tab-messages" class="tab-content hidden space-y-5">
           <h1 class="text-2xl font-extrabold text-zinc-900">ข้อความ</h1>
-          <div class="bg-white border border-zinc-200 rounded-xl p-5">
-            <div class="flex items-start justify-between border-b border-zinc-100 pb-4">
-              <div>
-                <span class="text-xs font-bold text-blue-600">ระบบ BLOX</span>
-                <h3 class="font-bold text-zinc-900 text-sm mt-0.5">ยินดีต้อนรับสู่ BLOX!</h3>
-                <p class="text-xs text-zinc-600 mt-1">บัญชีของคุณถูกบันทึกไว้ถาวรแล้ว รีเฟรชหรือปิดเว็บเข้าใหม่ก็ไม่ต้องล็อกอินซ้ำ</p>
-              </div>
-              <span class="text-[11px] text-zinc-400">วันนี้</span>
-            </div>
-          </div>
+          <div id="messagesList" class="space-y-3"></div>
         </div>
 
         <!-- แท็บ: อวาตาร์ (Avatar Customize) -->
@@ -732,20 +786,26 @@
           <h1 class="text-2xl font-extrabold text-zinc-900">อวาตาร์</h1>
           <div class="bg-white border border-zinc-200 rounded-xl p-6">
             <h2 class="text-sm font-bold text-zinc-900 mb-4">ตัวอย่างอวาตาร์ของคุณ</h2>
-            <div class="flex items-center gap-4 mb-6">
-              <div id="avatarPreview" class="w-20 h-20 rounded-full bg-amber-300 border-2 border-zinc-300 flex items-center justify-center text-3xl">😀</div>
+            <div class="flex items-center gap-5 mb-6">
+              <div class="p-1 rounded-full bg-gradient-to-br from-blue-500 via-purple-500 to-pink-500 shrink-0">
+                <div id="avatarPreview" class="w-24 h-24 rounded-full bg-amber-300 border-2 border-white flex items-center justify-center text-4xl">😀</div>
+              </div>
               <div class="text-sm text-zinc-600">
-                <p>เลือกสีพื้นหลังและอิโมจิประจำตัว แล้วกดบันทึก</p>
-                <p class="text-xs text-zinc-400 mt-1">อวาตาร์จะแสดงบนแถบด้านบน แถบข้าง และโปรไฟล์</p>
+                <p>สีพื้นหลัง + อิโมจิ + ไอเท็มที่สวมใส่ จะแสดงทั่วทั้งเว็บ</p>
+                <p class="text-xs text-zinc-400 mt-1">ซื้อไอเท็มเพิ่มได้ที่มาร์เก็ตเพลส แล้วกลับมาสวมที่นี่</p>
               </div>
             </div>
             <h3 class="text-xs font-bold text-zinc-700 mb-2">เลือกสีพื้นหลัง</h3>
             <div id="avatarColorGrid" class="flex flex-wrap gap-2 mb-5"></div>
-            <h3 class="text-xs font-bold text-zinc-700 mb-2">เลือกอิโมจิประจำตัว (ใส่ตัวอักษรพิเศษก็ได้)</h3>
+            <h3 class="text-xs font-bold text-zinc-700 mb-2">อิโมจิยอดนิยม (กดเลือกได้เลย)</h3>
+            <div id="avatarQuickEmoji" class="flex flex-wrap gap-2 mb-5"></div>
+            <h3 class="text-xs font-bold text-zinc-700 mb-2">หรือพิมพ์อิโมจิเอง (ตัวอักษรพิเศษได้)</h3>
             <div class="flex gap-2 mb-5">
               <input type="text" id="avatarEmojiInput" maxlength="4" placeholder="เช่น 😀 🐉 👑 ★"
                 class="w-40 bg-[#f2f4f5] border border-zinc-300 rounded-lg px-3 py-2 text-2xl text-center focus:outline-none focus:border-blue-500">
             </div>
+            <h3 class="text-xs font-bold text-zinc-700 mb-2">🎒 ไอเท็มที่สวมได้ (จากคลังของคุณ)</h3>
+            <div id="avatarAccessoryRow" class="flex flex-wrap gap-2 mb-6"></div>
             <button type="button" onclick="saveAvatar()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm px-4 py-2 rounded-lg transition">บันทึกอวาตาร์</button>
           </div>
         </div>
@@ -852,6 +912,13 @@
             </div>
             <p class="text-xs text-zinc-500">ใช้เหรียญซื้อไอเท็มในมาร์เก็ตเพลส สร้างกลุ่ม หรือโอนให้เพื่อนได้ เจ้าของระบบสามารถเสกเหรียญให้ได้จากแผงควบคุม</p>
           </div>
+
+          <div class="bg-gradient-to-r from-green-500 to-emerald-600 rounded-xl p-6 text-white shadow-md">
+            <h2 class="text-sm font-bold mb-1">🎁 โบนัสรายวัน</h2>
+            <p class="text-xs text-green-50 mb-3">รับเหรียญฟรีวันละ 100 เหรียญ มาเก็บทุกวันได้เลย!</p>
+            <button id="dailyBonusBtn" type="button" onclick="claimDailyBonus()" class="bg-white text-green-700 font-bold text-sm px-5 py-2 rounded-lg shadow hover:bg-green-50 transition">รับโบนัส 100 เหรียญ</button>
+            <p id="dailyBonusStatus" class="text-[11px] text-green-50 mt-2"></p>
+          </div>
         </div>
 
         <!-- แท็บอื่นๆ -->
@@ -890,7 +957,8 @@
       FRIENDS: 'blox_friends_v4',  // ระบบเพื่อน — เก็บคำขอ + รายชื่อเพื่อนของทุกบัญชี
       GROUPS: 'blox_groups_v4',    // ระบบชุมชน — เก็บกลุ่มทั้งหมด
       BLOG: 'blox_blog_v4',        // ห้องข่าว — เก็บโพสต์ข่าวของเจ้าของ
-      TRADES: 'blox_trades_v4'     // ประวัติโอนเหรียญ
+      TRADES: 'blox_trades_v4',    // ประวัติโอนเหรียญ
+      DAILY: 'blox_daily_bonus_v4' // โบนัสรายวัน
     };
 
     // รูปสำเร็จรูป (Preset) — ใช้ได้ทันทีไม่ต้องโหลดไฟล์
@@ -1765,8 +1833,10 @@
       // แท็บที่มี UI จริง (ไม่ใช้ tab-generic)
       const realTabs = ['home', 'games', 'profile', 'messages', 'friends', 'avatar', 'inventory', 'trade', 'groups', 'blog', 'charts', 'marketplace', 'currency'];
       const tabRenderers = {
-        home: renderFeaturedGames,
+        home: renderHomeTab,
         games: renderGamesTab,
+        messages: renderMessagesTab,
+        profile: renderProfileTab,
         friends: renderFriendsTab,
         avatar: renderAvatarTab,
         inventory: renderInventoryTab,
@@ -1966,6 +2036,104 @@
       document.getElementById('gamePlayerFrame').setAttribute('src', 'about:blank');
       document.getElementById('game-player-overlay').style.display = 'none';
       if (document.fullscreenElement) document.exitFullscreen();
+    }
+
+    // =========================================================================
+    // REVAMP — หน้าหลัก (Hero + สถิติ) และกล่องข้อความ (Inbox)
+    // =========================================================================
+    function renderHomeTab() {
+      renderFeaturedGames();
+      renderHomeExtras();
+    }
+
+    function renderHomeExtras() {
+      const session = JSON.parse(localStorage.getItem(STORAGE_KEYS.SESSION) || 'null');
+      if (!session) return;
+      const heroAvatar = document.getElementById('homeHeroAvatar');
+      if (heroAvatar) {
+        AVATAR_COLORS.forEach(function (c) { heroAvatar.classList.remove(c); });
+        heroAvatar.classList.add(session.avatarColor || 'bg-amber-300');
+        let acc = '';
+        if (session.equippedItem) {
+          const item = SHOP_ITEMS.find(function (i) { return i.id === session.equippedItem; });
+          if (item) acc = item.emoji;
+        }
+        heroAvatar.textContent = (session.avatarEmoji || (session.display || session.username).charAt(0).toUpperCase()) + acc;
+      }
+      const heroName = document.getElementById('homeHeroName');
+      if (heroName) heroName.textContent = session.display || session.username;
+      const heroBal = document.getElementById('homeHeroBalance');
+      if (heroBal) heroBal.textContent = (session.balance ?? 0).toLocaleString();
+      const statCoins = document.getElementById('homeStatCoins');
+      if (statCoins) statCoins.textContent = (session.balance ?? 0).toLocaleString();
+      const statFriends = document.getElementById('homeStatFriends');
+      if (statFriends) statFriends.textContent = getUserFriendsRecord(session.username).record.friends.length;
+      const statItems = document.getElementById('homeStatItems');
+      if (statItems) statItems.textContent = (session.items || []).length;
+      const groups = getGroupsData();
+      const myKey = session.username.toLowerCase();
+      const statGroups = document.getElementById('homeStatGroups');
+      if (statGroups) statGroups.textContent = Object.values(groups).filter(function (g) { return g.members.indexOf(myKey) !== -1; }).length;
+    }
+
+    function renderProfileTab() {
+      updateProfileFriendsCount();
+    }
+
+    function renderMessagesTab() {
+      const session = JSON.parse(localStorage.getItem(STORAGE_KEYS.SESSION) || 'null');
+      if (!session) return;
+      const listEl = document.getElementById('messagesList');
+      if (!listEl) return;
+      const myKey = session.username.toLowerCase();
+      const msgs = [];
+
+      msgs.push({
+        icon: '🤖', from: 'ระบบ BLOX', color: 'text-blue-600', date: 'วันนี้',
+        text: 'ยินดีต้อนรับสู่ BLOX! บัญชีของคุณถูกบันทึกไว้ถาวรแล้ว รีเฟรชหรือปิดเว็บเข้าใหม่ก็ไม่ต้องล็อกอินซ้ำ อย่าลืมไปรับโบนัสรายวัน 100 เหรียญที่เมนู Blox นะ!'
+      });
+
+      const trades = JSON.parse(localStorage.getItem(STORAGE_KEYS.TRADES) || '[]');
+      trades.filter(function (t) { return t.to === myKey; }).slice(-15).reverse().forEach(function (t) {
+        msgs.push({
+          icon: '🪙', from: 'โอนเหรียญ', color: 'text-green-600',
+          date: new Date(t.at).toLocaleDateString('th-TH') + ' ' + new Date(t.at).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }),
+          text: (t.fromName || 'เพื่อน') + ' โอน ' + t.amount.toLocaleString() + ' เหรียญให้คุณ'
+        });
+      });
+
+      getBlogPosts().slice(-10).reverse().forEach(function (p) {
+        const d = new Date(p.at);
+        msgs.push({
+          icon: '📢', from: 'ข่าวจากเจ้าของระบบ', color: 'text-amber-600',
+          date: d.toLocaleDateString('th-TH') + ' ' + d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }),
+          text: p.text
+        });
+      });
+
+      listEl.innerHTML = msgs.map(function (m) {
+        return '<div class="bg-white border border-zinc-200 rounded-xl p-5">' +
+          '<div class="flex items-start gap-3">' +
+            '<div class="w-10 h-10 rounded-full bg-zinc-100 flex items-center justify-center text-lg shrink-0">' + m.icon + '</div>' +
+            '<div class="min-w-0 flex-1">' +
+              '<div class="flex items-center justify-between gap-2">' +
+                '<span class="text-xs font-bold ' + m.color + '">' + escapeHtml(m.from) + '</span>' +
+                '<span class="text-[11px] text-zinc-400 shrink-0">' + escapeHtml(m.date) + '</span>' +
+              '</div>' +
+              '<p class="text-sm text-zinc-800 mt-1 whitespace-pre-wrap break-words">' + escapeHtml(m.text) + '</p>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+
+      // แตะแถบข้อความมาก่อน = อ่านแล้ว ไม่ต้องเด้งสี
+      const { record } = getUserFriendsRecord(session.username);
+      const badge = document.getElementById('messagesCountBadge');
+      if (badge) {
+        const unread = trades.filter(function (t) { return t.to === myKey; }).length + record.requests.length;
+        badge.textContent = unread;
+        if (unread > 0) badge.classList.remove('hidden'); else badge.classList.add('hidden');
+      }
     }
 
     // =========================================================================
@@ -2229,9 +2397,29 @@
       const session = JSON.parse(localStorage.getItem(STORAGE_KEYS.SESSION) || 'null');
       if (!session) return;
       const { record } = getUserFriendsRecord(session.username);
-      const spans = document.querySelectorAll('#tab-profile strong');
-      // ตำแหน่งแรกคือ "เพื่อน"
-      if (spans[0]) spans[0].textContent = record.friends.length;
+      const fEl = document.getElementById('profileFriendsCount');
+      if (fEl) fEl.textContent = record.friends.length;
+      const iEl = document.getElementById('profileItemsCount');
+      if (iEl) iEl.textContent = (session.items || []).length;
+      const groups = getGroupsData();
+      const myKey = session.username.toLowerCase();
+      const gCount = Object.values(groups).filter(function (g) { return g.members.indexOf(myKey) !== -1; }).length;
+      const gEl = document.getElementById('profileGroupsCount');
+      if (gEl) gEl.textContent = gCount;
+      const cEl = document.getElementById('profileCoinsBadge');
+      if (cEl) cEl.textContent = (session.balance ?? 0).toLocaleString() + ' เหรียญ';
+      const row = document.getElementById('profileItemsRow');
+      if (row) {
+        const items = (session.items || []).map(function (id) {
+          return SHOP_ITEMS.find(function (i) { return i.id === id; });
+        }).filter(Boolean);
+        row.innerHTML = items.length
+          ? items.map(function (item) {
+              const eq = session.equippedItem === item.id;
+              return '<span class="flex items-center gap-1.5 ' + (eq ? 'bg-amber-100 border border-amber-400' : 'bg-zinc-50 border border-zinc-200') + ' text-xs font-semibold text-zinc-700 px-3 py-1.5 rounded-full">' + item.emoji + ' ' + escapeHtml(item.name) + (eq ? ' <span class="text-[10px] text-amber-700 font-bold">(สวมอยู่)</span>' : '') + '</span>';
+            }).join('')
+          : '<p class="text-xs text-zinc-400">ยังไม่มีไอเท็ม — ไปซื้อที่มาร์เก็ตเพลสสิ!</p>';
+      }
     }
 
     // แจ้งเตือนแบบ toast ในหน้าเพื่อน (ใช้ toast หลัก แต่ปรับสี)
@@ -2281,8 +2469,10 @@
       ).join('');
 
       const preview = document.getElementById('avatarPreview');
-      preview.className = 'w-20 h-20 rounded-full border-2 border-zinc-300 flex items-center justify-center text-3xl ' + (session.avatarColor || 'bg-amber-300');
+      preview.className = 'w-24 h-24 rounded-full border-2 border-white flex items-center justify-center text-4xl ' + (session.avatarColor || 'bg-amber-300');
       document.getElementById('avatarEmojiInput').value = session.avatarEmoji || '';
+      renderAvatarQuickEmoji();
+      renderAvatarAccessories();
       updateAvatarPreview();
     }
 
@@ -2303,8 +2493,47 @@
     function updateAvatarPreview() {
       const preview = document.getElementById('avatarPreview');
       const emoji = document.getElementById('avatarEmojiInput').value.trim();
-      preview.textContent = emoji || '😀';
+      const session = JSON.parse(localStorage.getItem(STORAGE_KEYS.SESSION) || 'null');
+      let acc = '';
+      if (session && session.equippedItem) {
+        const item = SHOP_ITEMS.find(function (i) { return i.id === session.equippedItem; });
+        if (item) acc = item.emoji;
+      }
+      preview.textContent = (emoji || '😀') + acc;
     }
+
+    function renderAvatarQuickEmoji() {
+      const row = document.getElementById('avatarQuickEmoji');
+      if (!row) return;
+      const list = ['😀', '😎', '🐉', '👑', '⭐', '🔥', '🎮', '🦖', '💎', '👻', '🐱', '🤖'];
+      row.innerHTML = list.map(function (e) {
+        return '<button type="button" onclick="quickPickEmoji(this)" data-emoji="' + e + '" class="w-10 h-10 rounded-full bg-zinc-50 border border-zinc-200 hover:bg-blue-50 hover:border-blue-400 text-xl transition">' + e + '</button>';
+      }).join('');
+    }
+
+    function quickPickEmoji(btn) {
+      document.getElementById('avatarEmojiInput').value = btn.dataset.emoji;
+      updateAvatarPreview();
+    }
+
+    function renderAvatarAccessories() {
+      const row = document.getElementById('avatarAccessoryRow');
+      if (!row) return;
+      const session = JSON.parse(localStorage.getItem(STORAGE_KEYS.SESSION) || 'null');
+      if (!session) return;
+      const owned = session.items || [];
+      row.innerHTML = SHOP_ITEMS.map(function (item) {
+        const hasIt = owned.indexOf(item.id) !== -1;
+        const equipped = session.equippedItem === item.id;
+        if (!hasIt) {
+          return '<span class="flex items-center gap-1.5 bg-zinc-50 border border-zinc-200 text-zinc-400 text-xs font-semibold px-3 py-1.5 rounded-full opacity-60">' + item.emoji + ' ' + escapeHtml(item.name) + ' — ยังไม่มี</span>';
+        }
+        return '<button type="button" onclick="' + (equipped ? 'avatarUnequip()' : 'avatarEquip(\'' + item.id + '\')') + '" class="' + (equipped ? 'bg-amber-100 border-2 border-amber-400 text-amber-800' : 'bg-white border border-zinc-300 text-zinc-700 hover:border-blue-500') + ' text-xs font-bold px-3 py-1.5 rounded-full transition">' + item.emoji + ' ' + escapeHtml(item.name) + (equipped ? ' ✓' : '') + '</button>';
+      }).join('');
+    }
+
+    function avatarEquip(itemId) { equipItem(itemId); renderAvatarAccessories(); updateAvatarPreview(); }
+    function avatarUnequip() { unequipItem(); renderAvatarAccessories(); updateAvatarPreview(); }
 
     function saveAvatar() {
       const session = JSON.parse(localStorage.getItem(STORAGE_KEYS.SESSION) || 'null');
@@ -2348,7 +2577,16 @@
       spots.forEach(s => {
         const el = document.getElementById(s.id);
         if (!el) return;
-        el.textContent = emoji || (user.display || user.username).charAt(0).toUpperCase();
+        if (s.id === 'navAvatarInitial') {
+          el.textContent = emoji || (user.display || user.username).charAt(0).toUpperCase();
+        } else {
+          let acc = '';
+          if (user.equippedItem) {
+            const item = SHOP_ITEMS.find(function (i) { return i.id === user.equippedItem; });
+            if (item) acc = item.emoji;
+          }
+          el.textContent = (emoji || (user.display || user.username).charAt(0).toUpperCase()) + acc;
+        }
         // เคลียร์สีเดิมแล้วใส่ใหม่
         AVATAR_COLORS.forEach(c => el.classList.remove(c));
         el.classList.remove('bg-amber-400', 'bg-amber-300');
@@ -2360,12 +2598,18 @@
     // มาร์เก็ตเพลส + คลังไอเท็ม (Marketplace & Inventory)
     // =========================================================================
     const SHOP_ITEMS = [
-      { id: 'hat_party', emoji: '🎉', name: 'หมวกปาร์ตี้', price: 150 },
-      { id: 'sword', emoji: '⚔️', name: 'ดาบเหล็กกล้า', price: 500 },
-      { id: 'shield', emoji: '🛡️', name: 'โล่ป้องกัน', price: 400 },
-      { id: 'crown', emoji: '👑', name: 'มงกุฎราชา', price: 2000 },
-      { id: 'dragon', emoji: '🐉', name: 'มังกรสัตว์เลี้ยง', price: 3000 },
-      { id: 'rocket', emoji: '🚀', name: 'จรวดดาว', price: 5000 }
+      { id: 'hat_party', emoji: '🎉', name: 'หมวกปาร์ตี้', price: 150, rarity: 'common' },
+      { id: 'cat', emoji: '🐈', name: 'แมวสัตว์เลี้ยง', price: 600, rarity: 'common' },
+      { id: 'star', emoji: '⭐', name: 'ดาวเหนือจริง', price: 1200, rarity: 'rare' },
+      { id: 'shield', emoji: '🛡️', name: 'โล่ป้องกัน', price: 400, rarity: 'rare' },
+      { id: 'sword', emoji: '⚔️', name: 'ดาบเหล็กกล้า', price: 500, rarity: 'rare' },
+      { id: 'hat_wizard', emoji: '🧙', name: 'หมวกแม่มด', price: 800, rarity: 'rare' },
+      { id: 'fire', emoji: '🔥', name: 'ออร่าเพลิง', price: 1800, rarity: 'epic' },
+      { id: 'crown', emoji: '👑', name: 'มงกุฎราชา', price: 2000, rarity: 'legendary' },
+      { id: 'gem', emoji: '💎', name: 'อัญมณีสายรุ้ง', price: 2500, rarity: 'legendary' },
+      { id: 'dragon', emoji: '🐉', name: 'มังกรสัตว์เลี้ยง', price: 3000, rarity: 'epic' },
+      { id: 'rocket', emoji: '🚀', name: 'จรวดดาว', price: 5000, rarity: 'epic' },
+      { id: 'ufo', emoji: '🛸', name: 'ยูโฟล็อค', price: 7500, rarity: 'legendary' }
     ];
 
     function renderMarketplaceTab() {
@@ -2374,19 +2618,25 @@
       document.getElementById('marketBalance').textContent = (session.balance ?? 0).toLocaleString();
       const grid = document.getElementById('marketGrid');
       const owned = session.items || [];
-      grid.innerHTML = SHOP_ITEMS.map(item => {
+      const RARITY = {
+        common:    { label: 'ธรรมดา', card: 'from-zinc-50 to-zinc-100 border-zinc-200', badge: 'bg-white text-zinc-500 border border-zinc-200' },
+        rare:      { label: 'หายาก',  card: 'from-sky-50 to-blue-100 border-blue-200', badge: 'bg-blue-600 text-white' },
+        epic:      { label: 'เอพิค',  card: 'from-purple-50 to-fuchsia-100 border-purple-200', badge: 'bg-purple-600 text-white' },
+        legendary: { label: 'ตำนาน',  card: 'from-amber-50 to-yellow-100 border-amber-300', badge: 'bg-amber-400 text-zinc-950' }
+      };
+      grid.innerHTML = SHOP_ITEMS.map(function (item) {
         const hasIt = owned.indexOf(item.id) !== -1;
         const canAfford = (session.balance ?? 0) >= item.price;
-        return `
-          <div class="bg-white border border-zinc-200 rounded-xl p-4 text-center">
-            <div class="text-4xl mb-2">${item.emoji}</div>
-            <p class="text-sm font-bold text-zinc-900">${escapeHtml(item.name)}</p>
-            <p class="text-xs font-semibold text-amber-600 mb-3">${item.price.toLocaleString()} เหรียญ</p>
-            ${hasIt
-              ? '<span class="inline-block bg-green-100 text-green-700 text-xs font-bold px-3 py-1.5 rounded-lg">✓ ซื้อแล้ว</span>'
-              : `<button type="button" onclick="buyItem('${item.id}')" class="w-full ${canAfford ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'bg-zinc-100 text-zinc-400 cursor-not-allowed'} text-xs font-bold px-3 py-1.5 rounded-lg transition" ${canAfford ? '' : 'disabled'}>ซื้อ</button>`}
-          </div>
-        `;
+        const r = RARITY[item.rarity] || RARITY.common;
+        return '<div class="bg-gradient-to-br ' + r.card + ' border rounded-xl p-4 text-center relative overflow-hidden">' +
+          '<span class="absolute top-2 left-2 text-[10px] font-bold px-2 py-0.5 rounded-full ' + r.badge + '">' + r.label + '</span>' +
+          '<div class="text-5xl my-3">' + item.emoji + '</div>' +
+          '<p class="text-sm font-bold text-zinc-900">' + escapeHtml(item.name) + '</p>' +
+          '<p class="text-xs font-semibold text-amber-600 mb-3">' + item.price.toLocaleString() + ' เหรียญ</p>' +
+          (hasIt
+            ? '<span class="inline-block bg-green-100 text-green-700 text-xs font-bold px-3 py-1.5 rounded-lg">✓ ซื้อแล้ว</span>'
+            : '<button type="button" onclick="buyItem(\'' + item.id + '\')" class="w-full ' + (canAfford ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'bg-zinc-100 text-zinc-400 cursor-not-allowed') + ' text-xs font-bold px-3 py-1.5 rounded-lg transition" ' + (canAfford ? '' : 'disabled') + '>ซื้อ</button>') +
+        '</div>';
       }).join('');
     }
 
@@ -2436,16 +2686,44 @@
         return;
       }
       empty.classList.add('hidden');
-      grid.innerHTML = items.map(id => {
-        const item = SHOP_ITEMS.find(i => i.id === id);
+      grid.innerHTML = items.map(function (id) {
+        const item = SHOP_ITEMS.find(function (i) { return i.id === id; });
         if (!item) return '';
-        return `
-          <div class="bg-white border border-zinc-200 rounded-xl p-4 text-center">
-            <div class="text-4xl mb-2">${item.emoji}</div>
-            <p class="text-sm font-bold text-zinc-900">${escapeHtml(item.name)}</p>
-          </div>
-        `;
+        const equipped = session.equippedItem === id;
+        return '<div class="' + (equipped ? 'bg-amber-50 border-2 border-amber-400 ring-2 ring-amber-200' : 'bg-white border border-zinc-200') + ' rounded-xl p-4 text-center relative">' +
+          (equipped ? '<span class="absolute top-2 right-2 bg-amber-400 text-zinc-950 text-[10px] font-bold px-2 py-0.5 rounded-full">กำลังสวม</span>' : '') +
+          '<div class="text-4xl mb-2">' + item.emoji + '</div>' +
+          '<p class="text-sm font-bold text-zinc-900">' + escapeHtml(item.name) + '</p>' +
+          '<button type="button" onclick="' + (equipped ? 'unequipItem()' : 'equipItem(\'' + id + '\')') + '" class="mt-2 w-full ' + (equipped ? 'bg-zinc-200 hover:bg-zinc-300 text-zinc-700' : 'bg-blue-600 hover:bg-blue-700 text-white') + ' text-xs font-bold px-3 py-1.5 rounded-lg transition">' + (equipped ? 'เลิกสวม' : 'สวมใส่') + '</button>' +
+        '</div>';
       }).join('');
+    }
+
+    function equipItem(itemId) {
+      const session = JSON.parse(localStorage.getItem(STORAGE_KEYS.SESSION) || 'null');
+      if (!session) return;
+      if ((session.items || []).indexOf(itemId) === -1) return;
+      session.equippedItem = itemId;
+      localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(session));
+      const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '{}');
+      const key = session.username.toLowerCase();
+      if (users[key]) { users[key].equippedItem = itemId; localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users)); }
+      applyAvatarToUI(session);
+      showFriendToast('สวม ' + (SHOP_ITEMS.find(function (i) { return i.id === itemId; }) || {}).name + ' แล้ว!', 'success');
+      renderInventoryTab();
+    }
+
+    function unequipItem() {
+      const session = JSON.parse(localStorage.getItem(STORAGE_KEYS.SESSION) || 'null');
+      if (!session) return;
+      session.equippedItem = null;
+      localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(session));
+      const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '{}');
+      const key = session.username.toLowerCase();
+      if (users[key]) { users[key].equippedItem = null; localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users)); }
+      applyAvatarToUI(session);
+      showFriendToast('เลิกสวมไอเท็มแล้ว', 'success');
+      renderInventoryTab();
     }
 
     // =========================================================================
@@ -2702,26 +2980,43 @@
       if (!session) return;
       const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '{}');
       const myKey = session.username.toLowerCase();
-      const sorted = Object.values(users).sort((a, b) => (b.balance ?? 0) - (a.balance ?? 0));
+      const sorted = Object.values(users).sort(function (a, b) { return (b.balance ?? 0) - (a.balance ?? 0); });
 
       const listEl = document.getElementById('chartsList');
-      listEl.innerHTML = sorted.map((u, idx) => {
+      let podium = '';
+      if (sorted.length >= 3) {
+        const podiumCls = [
+          { emoji: '🥇', ring: 'ring-amber-400 bg-gradient-to-b from-amber-50 to-yellow-100' },
+          { emoji: '🥈', ring: 'ring-zinc-400 bg-gradient-to-b from-zinc-50 to-zinc-100' },
+          { emoji: '🥉', ring: 'ring-orange-400 bg-gradient-to-b from-orange-50 to-amber-100' }
+        ];
+        podium = '<div class="grid grid-cols-3 gap-3 mb-4">' + sorted.slice(0, 3).map(function (u, idx) {
+          const p = podiumCls[idx];
+          const initial = (u.display || u.username).charAt(0).toUpperCase();
+          return '<div class="text-center border border-zinc-200 rounded-xl p-4 ' + p.ring + '">' +
+            '<div class="text-3xl">' + p.emoji + '</div>' +
+            '<div class="w-10 h-10 mx-auto rounded-full bg-white border-2 flex items-center justify-center text-lg font-black text-zinc-900 my-1">' + escapeHtml(u.avatarEmoji || initial) + '</div>' +
+            '<p class="text-xs font-bold text-zinc-900 truncate">' + escapeHtml(u.display || u.username) + '</p>' +
+            '<p class="text-[11px] font-bold text-amber-600">' + (u.balance ?? 0).toLocaleString() + '</p>' +
+          '</div>';
+        }).join('') + '</div>';
+      }
+
+      listEl.innerHTML = podium + sorted.map(function (u, idx) {
         const isMe = u.username.toLowerCase() === myKey;
         const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : (idx + 1);
         const initial = (u.display || u.username).charAt(0).toUpperCase();
-        return `
-          <div class="flex items-center justify-between ${isMe ? 'bg-amber-50 border border-amber-200' : 'bg-zinc-50'} p-3 rounded-lg">
-            <div class="flex items-center gap-3">
-              <span class="text-lg font-black text-zinc-700 w-8 text-center">${medal}</span>
-              <div class="w-9 h-9 rounded-full bg-amber-300 flex items-center justify-center font-bold text-zinc-900 text-sm">${escapeHtml(u.avatarEmoji || initial)}</div>
-              <div>
-                <p class="text-sm font-bold text-zinc-900">${escapeHtml(u.display || u.username)} ${isMe ? '<span class="text-[10px] bg-blue-600 text-white px-1.5 py-0.5 rounded font-bold ml-1">คุณ</span>' : ''}</p>
-                <p class="text-[11px] text-zinc-500">@${escapeHtml(u.username.toLowerCase())}</p>
-              </div>
-            </div>
-            <div class="text-sm font-bold text-amber-600">${(u.balance ?? 0).toLocaleString()} เหรียญ</div>
-          </div>
-        `;
+        return '<div class="flex items-center justify-between ' + (isMe ? 'bg-amber-50 border border-amber-200' : 'bg-zinc-50') + ' p-3 rounded-lg">' +
+          '<div class="flex items-center gap-3">' +
+            '<span class="text-lg font-black text-zinc-700 w-8 text-center">' + medal + '</span>' +
+            '<div class="w-9 h-9 rounded-full bg-amber-300 flex items-center justify-center font-bold text-zinc-900 text-sm">' + escapeHtml(u.avatarEmoji || initial) + '</div>' +
+            '<div>' +
+              '<p class="text-sm font-bold text-zinc-900">' + escapeHtml(u.display || u.username) + (isMe ? '<span class="text-[10px] bg-blue-600 text-white px-1.5 py-0.5 rounded font-bold ml-1">คุณ</span>' : '') + '</p>' +
+              '<p class="text-[11px] text-zinc-500">@' + escapeHtml(u.username.toLowerCase()) + '</p>' +
+            '</div>' +
+          '</div>' +
+          '<div class="text-sm font-bold text-amber-600">' + (u.balance ?? 0).toLocaleString() + ' เหรียญ</div>' +
+        '</div>';
       }).join('');
     }
 
@@ -2732,6 +3027,45 @@
       const session = JSON.parse(localStorage.getItem(STORAGE_KEYS.SESSION) || 'null');
       if (!session) return;
       document.getElementById('currencyBalance').textContent = (session.balance ?? 0).toLocaleString();
+      updateDailyBonusUI();
+    }
+
+    function sameLocalDay(a, b) {
+      return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+    }
+
+    function updateDailyBonusUI() {
+      const btn = document.getElementById('dailyBonusBtn');
+      const status = document.getElementById('dailyBonusStatus');
+      if (!btn || !status) return;
+      const last = JSON.parse(localStorage.getItem(STORAGE_KEYS.DAILY) || 'null');
+      const now = new Date();
+      if (last && last.at && sameLocalDay(new Date(last.at), now)) {
+        btn.disabled = true;
+        btn.className = 'bg-zinc-100 text-zinc-400 cursor-not-allowed font-bold text-sm px-5 py-2 rounded-lg font-bold';
+        status.textContent = '✅ รับโบนัสวันนี้ไปแล้ว — กลับมาพรุ่งนี้อีกครั้ง!';
+      } else {
+        btn.disabled = false;
+        btn.className = 'bg-white text-green-700 font-bold text-sm px-5 py-2 rounded-lg shadow hover:bg-green-50 transition';
+        status.textContent = 'กดรับได้เลย!';
+      }
+    }
+
+    function claimDailyBonus() {
+      const session = JSON.parse(localStorage.getItem(STORAGE_KEYS.SESSION) || 'null');
+      if (!session) return;
+      const last = JSON.parse(localStorage.getItem(STORAGE_KEYS.DAILY) || 'null');
+      if (last && last.at && sameLocalDay(new Date(last.at), new Date())) return;
+      session.balance = (session.balance ?? 0) + 100;
+      localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(session));
+      localStorage.setItem(STORAGE_KEYS.DAILY, JSON.stringify({ at: new Date().toISOString() }));
+      const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '{}');
+      const key = session.username.toLowerCase();
+      if (users[key]) { users[key].balance = session.balance; localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users)); }
+      document.getElementById('userBalance').textContent = session.balance.toLocaleString();
+      document.getElementById('currencyBalance').textContent = session.balance.toLocaleString();
+      showFriendToast('🎁 รับโบนัสรายวัน 100 เหรียญสำเร็จ!', 'success');
+      updateDailyBonusUI();
     }
 
     function populateDateSelects() {
