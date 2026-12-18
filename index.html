@@ -393,6 +393,14 @@
 
     <!-- แถบเมนูด้านบน (Top Navbar) -->
     <header class="sticky top-0 z-30 h-12 bg-white border-b border-zinc-200 px-4 flex items-center justify-between gap-4">
+      <button onclick="toggleMobileDrawer()" class="md:hidden p-2 -ml-1 mr-1 text-zinc-800 hover:bg-zinc-100 rounded-lg transition select-none" title="เมนู" aria-label="เปิดเมนู">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="4" y1="7" x2="20" y2="7"></line>
+          <line x1="4" y1="12" x2="20" y2="12"></line>
+          <line x1="4" y1="17" x2="20" y2="17"></line>
+        </svg>
+      </button>
+
       <div class="flex items-center gap-6">
         <!-- โลโก้ BLOX -->
         <button onclick="navigateTab('home')" class="text-xl font-black tracking-tight flex items-center text-[#191919] select-none">
@@ -453,6 +461,20 @@
       </div>
     </header>
 
+    <!-- แผงเมนูมือถือ (Mobile Drawer) — กดปุ่ม hamburger บนจอมือถือเพื่อเปิด -->
+    <div id="mobileDrawerOverlay" onclick="closeMobileDrawer()" class="fixed inset-0 bg-black/50 z-40 hidden md:hidden"></div>
+    <aside id="mobileDrawer" class="fixed top-0 left-0 bottom-0 w-64 bg-white shadow-xl z-50 flex flex-col transition-transform duration-200 -translate-x-full md:hidden" role="dialog" aria-label="เมนูหลัก">
+      <div class="flex items-center justify-between p-3 border-b border-zinc-100">
+        <button onclick="closeMobileDrawer()" class="text-lg font-black tracking-tight text-[#191919]">BL<span class="logo-o-sm"></span>X</button>
+        <button onclick="closeMobileDrawer()" class="p-2 text-zinc-500 hover:bg-zinc-100 rounded-lg transition text-lg leading-none" aria-label="ปิดเมนู">✕</button>
+      </div>
+      <nav id="mobileNavMenu" class="flex-1 overflow-y-auto p-3 space-y-0.5 text-sm font-medium text-zinc-700"></nav>
+      <div class="p-3 border-t border-zinc-100">
+        <div id="mobileDrawerUser" class="text-xs text-zinc-500 mb-2 truncate"></div>
+        <button onclick="logoutUser()" class="w-full text-left px-3 py-2.5 text-xs font-semibold text-zinc-500 hover:text-red-600 hover:bg-zinc-100 rounded-lg transition">ออกจากระบบ</button>
+      </div>
+    </aside>
+
     <!-- พื้นที่เนื้อหาหลัก (แถบซ้าย + เนื้อหาขวา) -->
     <div class="flex flex-1">
       <!-- แถบเมนูด้านซ้าย (Left Sidebar) -->
@@ -482,6 +504,9 @@
             </button>
             <button onclick="navigateTab('app')" data-tab="app" class="side-link w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-zinc-100 transition">
               <span>📥</span> แอปดาวน์โหลด (EXE)
+            </button>
+            <button onclick="navigateTab('backup')" data-tab="backup" class="side-link w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-zinc-100 transition">
+              <span>📤</span> สำรอง/ย้ายบัญชี
             </button>
             <!-- ปุ่มควบคุมเจ้าของระบบ (แสดงเฉพาะบัญชีชื่อ BLOX เท่านั้น) -->
             <button id="ownerMenuBtn" onclick="navigateTab('owner')" data-tab="owner" class="hidden side-link w-full flex items-center justify-between px-3 py-2 rounded-lg bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100 font-bold transition">
@@ -629,6 +654,47 @@
               <button onclick="navigateTab('app')" class="bg-white/15 border border-white/40 text-white font-semibold text-sm px-5 py-2 rounded-lg hover:bg-white/25 transition">📥 โหลดแอป EXE/APK อัปเดตเกม/เว็บ</button>
             </div>
             <p id="downloadGameStatus" class="text-xs text-blue-100 mt-2 font-semibold"></p>
+          </div>
+        </div>
+
+<!-- แท็บ: สำรอง/ย้ายบัญชี (ข้ามเครื่อง คอม↔มือถือ) -->
+        <div id="tab-backup" class="tab-content hidden space-y-6">
+          <div>
+            <h1 class="text-2xl font-extrabold text-zinc-900">📤 สำรอง/ย้ายบัญชี</h1>
+            <p class="text-xs text-zinc-500 mt-1">เอาบัญชี + เหรียญ + ไอเท็มชุดเดียวไปใช้ทั้งคอมและมือถือ — โหลดเวอร์ชันใหม่แล้วข้อมูลไม่หลุด กู้คืนได้ทุกเครื่อง</p>
+          </div>
+
+          <div class="bg-gradient-to-r from-violet-600 to-purple-500 rounded-xl p-6 text-white shadow-md">
+            <h2 class="text-base font-extrabold">1) สร้างโค้ดสำรองบัญช์จากเครื่องนี้</h2>
+            <p class="text-xs text-purple-100 mt-1">โค้ดนี้เก็บบัญชีของคุณครบ: ชื่อ รหัส เหรียญ ไอคอนอวาตาร์ ไอเท็ม และประวัติ — คัดลอกไปเก็บไว้ (จดในโน้ต / ส่งให้ตัวเองในไลน์) แล้วเอาไปกู้ในเครื่องไหนก็ได้</p>
+            <div class="mt-3">
+              <button onclick="generateBackupCode()" class="bg-white text-violet-700 font-bold text-sm px-6 py-2.5 rounded-lg shadow hover:bg-violet-50 transition">🔑 สร้างโค้ดสำรองบัญชี</button>
+            </div>
+            <textarea id="backupCodeOut" readonly class="mt-3 w-full h-24 bg-white/95 text-zinc-800 text-[11px] font-mono rounded-lg p-2 border-0 focus:outline-none" placeholder="กดปุ่มด้านบนแล้วโค้ดสำรองจะขึ้นที่นี่"></textarea>
+            <div class="mt-2 flex flex-wrap gap-2">
+              <button onclick="copyBackupCode()" class="bg-white/15 border border-white/40 text-white font-semibold text-xs px-4 py-1.5 rounded-lg hover:bg-white/25 transition">📋 คัดลอกโค้ด</button>
+              <span id="backupGenStatus" class="text-[11px] text-purple-100 font-semibold self-center"></span>
+            </div>
+          </div>
+
+          <div class="bg-white border border-zinc-200 rounded-xl p-5">
+            <h2 class="text-sm font-bold text-zinc-900">2) กู้บัญชีในเครื่องใหม่ (มือถือ / คอมเครื่องอื่น)</h2>
+            <p class="text-xs text-zinc-500 mt-1">วางโค้ดสำรองที่ได้มา แล้วกดกู้ — บัญชี เหรียญ และไอเท็มทั้งหมดจะมาโผล่ในเครื่องนี้ทันที ใช้ต่อได้เหมือนเดิม</p>
+            <textarea id="backupCodeIn" class="mt-3 w-full h-24 bg-[#f2f4f5] border border-zinc-300/80 rounded-lg p-2 text-[11px] font-mono focus:outline-none focus:bg-white focus:border-zinc-400 transition" placeholder="วางโค้ดสำรองบัญชี (ขึ้นต้นด้วย BLOX1.)"></textarea>
+            <div class="mt-3 flex flex-wrap gap-2 items-center">
+              <button onclick="restoreBackupCode()" class="bg-violet-600 hover:bg-violet-500 text-white font-bold text-sm px-6 py-2.5 rounded-lg shadow transition">📥 กู้บัญชีจากโค้ดนี้</button>
+              <span id="backupRestoreStatus" class="text-xs font-semibold text-zinc-600"></span>
+            </div>
+          </div>
+
+          <div class="bg-yellow-50 border border-yellow-200 rounded-xl p-5">
+            <h2 class="text-sm font-bold text-yellow-900">💡 ตัวอย่างวิธีใช้ 2 เครื่องพร้อมกัน</h2>
+            <ol class="text-xs text-yellow-800 mt-2 space-y-1.5 list-decimal list-inside">
+              <li>เล่นในคอมสะสมเหรียญไปเรื่อย ๆ → เข้าเมนูนี้ → กด "สร้างโค้ดสำรอง" → คัดลอกโค้ด</li>
+              <li>หยิบมือถือมาเปิดเว็บ BLOX → เข้าเมนู "สำรอง/ย้ายบัญชี" → วางโค้ด → กดกู้</li>
+              <li>เหรียญและไอเท็มชุดเดียวกันอยู่ทั้งสองเครื่องแล้ว — อยากสลับสาธุกลับก็ทำซ้ำ (สร้างโค้ดจากเครื่องที่เล่นล่าสุดแล้วไปกู้ในอีกเครื่อง)</li>
+              <li>โหลดเว็บ BLOX เวอร์ชันใหม่แล้วข้อมูลหาย? ใช้โค้ดนี้กู้กลับมาได้เลย ไม่ต้องสมัครใหม่</li>
+            </ol>
           </div>
         </div>
 
@@ -1894,6 +1960,7 @@
         tabName = 'home';
       }
       localStorage.setItem(STORAGE_KEYS.ACTIVE_TAB, tabName);
+      closeMobileDrawer();
 
       document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
       document.querySelectorAll('.side-link').forEach(btn => {
@@ -1906,11 +1973,12 @@
       }
 
       // แท็บที่มี UI จริง (ไม่ใช้ tab-generic)
-      const realTabs = ['home', 'games', 'app', 'profile', 'messages', 'friends', 'avatar', 'inventory', 'trade', 'groups', 'blog', 'charts', 'marketplace', 'currency'];
+      const realTabs = ['home', 'games', 'app', 'backup', 'profile', 'messages', 'friends', 'avatar', 'inventory', 'trade', 'groups', 'blog', 'charts', 'marketplace', 'currency'];
       const tabRenderers = {
         home: renderHomeTab,
         games: renderGamesTab,
         app: renderAppTab,
+        backup: renderBackupTab,
         messages: renderMessagesTab,
         profile: renderProfileTab,
         friends: renderFriendsTab,
@@ -2082,6 +2150,162 @@
         setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
         if (status) status.textContent = '✅ ดาวน์โหลดสำเร็จ! เปิดไฟล์ METRO-DASH.html ได้เลย แม้ไม่มีอินเทอร์เน็ต';
       }, 400);
+    }
+
+    // =========================================================================
+    // เมนูมือถือ (Mobile Drawer) — hamburger บนจอเล็ก ใช้แทน sidebar
+    // =========================================================================
+    const MOBILE_MENU_ITEMS = [
+      ['home', '🏠', 'หน้าหลัก'],
+      ['games', '🎮', 'เกม'],
+      ['app', '📥', 'แอปดาวน์โหลด (EXE/APK)'],
+      ['backup', '📤', 'สำรอง/ย้ายบัญชี'],
+      ['profile', '👤', 'โปรไฟล์'],
+      ['plus', '💠', 'BLOX Plus'],
+      ['messages', '💬', 'ข้อความ'],
+      ['friends', '👥', 'เพื่อน'],
+      ['avatar', '👕', 'อวาตาร์'],
+      ['inventory', '🎒', 'คลังไอเท็ม'],
+      ['trade', '🔄', 'การแลกเปลี่ยน'],
+      ['groups', '🏛️', 'ชุมชน'],
+      ['blog', '📰', 'ห้องข่าว'],
+      ['charts', '🏆', 'อันดับ'],
+      ['marketplace', '🛒', 'มาร์เก็ตเพลส'],
+      ['create', '🛠️', 'สร้างสรรค์'],
+      ['currency', '💰', 'Blox (เหรียญ)']
+    ];
+
+    function isMobileDrawerOpen() {
+      const d = document.getElementById('mobileDrawer');
+      return d && !d.classList.contains('-translate-x-full');
+    }
+
+    function buildMobileMenu() {
+      const nav = document.getElementById('mobileNavMenu');
+      if (!nav) return;
+      const session = JSON.parse(localStorage.getItem(STORAGE_KEYS.SESSION) || 'null');
+      let itemsHtml = MOBILE_MENU_ITEMS.map(function (m) {
+        return '<button onclick="navigateTab(\'' + m[0] + '\'); closeMobileDrawer();" class="w-full flex items-center gap-3 px-3 py-3 rounded-lg hover:bg-zinc-100 active:bg-zinc-200 transition text-left">' +
+          '<span class="text-base">' + m[1] + '</span> ' + escapeHtml(m[2]) + '</button>';
+      }).join('');
+      if (session && isOwnerUser(session.username)) {
+        itemsHtml += '<button onclick="navigateTab(\'owner\'); closeMobileDrawer();" class="w-full flex items-center gap-3 px-3 py-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 font-bold hover:bg-amber-100 active:bg-amber-200 transition text-left"><span class="text-base">👑</span> ควบคุมระบบ (Owner)</button>';
+      }
+      nav.innerHTML = itemsHtml;
+      const mu = document.getElementById('mobileDrawerUser');
+      if (mu && session) {
+        mu.textContent = (session.display || session.username) + ' • มีเหรียญ ' + (session.balance ?? 0).toLocaleString();
+      }
+    }
+
+    function toggleMobileDrawer() {
+      if (isMobileDrawerOpen()) { closeMobileDrawer(); return; }
+      buildMobileMenu();
+      document.getElementById('mobileDrawer').classList.remove('-translate-x-full');
+      document.getElementById('mobileDrawerOverlay').classList.remove('hidden');
+    }
+
+    function closeMobileDrawer() {
+      const d = document.getElementById('mobileDrawer');
+      const ov = document.getElementById('mobileDrawerOverlay');
+      if (d) d.classList.add('-translate-x-full');
+      if (ov) ov.classList.add('hidden');
+    }
+
+    // =========================================================================
+    // ระบบสำรอง/ย้ายบัญชี — โค้ดสำรองใช้ข้ามเครื่อง (คอม↔มือถือ) เหรียญชุดเดียว
+    // =========================================================================
+    function utf8ToB64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      const CH = 8192;
+      for (let i = 0; i < bytes.length; i += CH) {
+        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+      }
+      return btoa(bin);
+    }
+
+    function b64ToUtf8(b64) {
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+
+    function renderBackupTab() {
+      const out = document.getElementById('backupCodeOut');
+      if (out && !out.value) out.value = '';
+    }
+
+    function generateBackupCode() {
+      const status = document.getElementById('backupGenStatus');
+      const session = JSON.parse(localStorage.getItem(STORAGE_KEYS.SESSION) || 'null');
+      const out = document.getElementById('backupCodeOut');
+      if (!session) {
+        if (status) status.textContent = '❌ ยังไม่ได้เข้าสู่ระบบ';
+        return;
+      }
+      // ใช้ข้อมูลล่าสุดจาก USERS (เหรียญ/ไอเท็มอัปเดตกว่า session)
+      const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '{}');
+      const fresh = users[session.username.toLowerCase()] || session;
+      const payload = { v: 1, app: 'BLOX', exportedAt: new Date().toISOString(), user: fresh };
+      try {
+        const code = 'BLOX1.' + utf8ToB64(JSON.stringify(payload));
+        out.value = code;
+        if (status) status.textContent = '✅ ได้โค้ดแล้ว (' + code.length + ' ตัวอักษร) — คัดลอกไปเก็บไว้เลย';
+      } catch (e) {
+        if (status) status.textContent = '❌ สร้างโค้ดไม่สำเร็จ: ' + e.message;
+      }
+    }
+
+    function copyBackupCode() {
+      const out = document.getElementById('backupCodeOut');
+      const status = document.getElementById('backupGenStatus');
+      if (!out || !out.value) {
+        if (status) status.textContent = '⚠️ ยังไม่มีโค้ด กดสร้างก่อน';
+        return;
+      }
+      const done = function () { if (status) status.textContent = '📋 คัดลอกแล้ว! ไปวางในเครื่องอื่นได้เลย'; };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(out.value).then(done, function () { fallbackCopy(out); done(); });
+      } else {
+        fallbackCopy(out); done();
+      }
+    }
+
+    function fallbackCopy(ta) {
+      ta.removeAttribute('readonly');
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      ta.setAttribute('readonly', 'readonly');
+      window.getSelection && window.getSelection().removeAllRanges && window.getSelection().removeAllRanges();
+    }
+
+    function restoreBackupCode() {
+      const input = document.getElementById('backupCodeIn');
+      const status = document.getElementById('backupRestoreStatus');
+      if (!input || !input.value.trim()) {
+        if (status) status.textContent = '⚠️ วางโค้ดสำรองก่อน (ขึ้นต้น BLOX1.)';
+        return;
+      }
+      const code = input.value.trim();
+      try {
+        if (code.indexOf('BLOX1.') !== 0) throw new Error('โค้ดไม่ถูกต้อง — ต้องขึ้นต้นด้วย BLOX1.');
+        const data = JSON.parse(b64ToUtf8(code.slice(6)));
+        if (!data || !data.user || typeof data.user.username !== 'string' || !data.user.username) {
+          throw new Error('ข้อมูลในโค้ดเสียหาย (ไม่มีข้อมูลบัญชี)');
+        }
+        const user = data.user;
+        if (user.balance === undefined) user.balance = 0;
+        if (user.banned === undefined) user.banned = false;
+        const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '{}');
+        users[user.username.toLowerCase()] = user;
+        localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+        if (status) status.textContent = '✅ กู้บัญชี "' + user.username + '" สำเร็จ! กำลังเข้าสู่ระบบ...';
+        setTimeout(function () { enterApp(user, true); }, 500);
+      } catch (e) {
+        if (status) status.textContent = '❌ กู้ไม่สำเร็จ: ' + e.message;
+      }
     }
 
     // =========================================================================
@@ -3353,4 +3577,3 @@
   </div>
 </body>
 </html>
-
