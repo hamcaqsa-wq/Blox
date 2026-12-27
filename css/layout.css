@@ -1,0 +1,247 @@
+/* ============================================================
+   BLOX — layout.css
+   โครงหน้า: แถบประกาศ แถบหัวเว็บ แบนเนอร์ ส่วนเนื้อหา แถวสถิติ ท้ายเว็บ
+   ============================================================ */
+
+/* ---------- แถบประกาศเจ้าของระบบ ---------- */
+.bx-announce {
+  background: var(--bx-amber);
+  color: #191919;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 9px 14px;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  position: sticky;
+  top: 0;
+  z-index: 55;
+}
+.bx-announce .announce-text { flex: 1; text-align: center; }
+.bx-announce button {
+  background: none;
+  border: none;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  color: #191919;
+  padding: 0 6px;
+  border-radius: 6px;
+}
+.bx-announce button:hover { background: rgba(0, 0, 0, .12); }
+
+/* ---------- แถบหัวเว็บ ---------- */
+.bx-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: #fff;
+  border-bottom: 1px solid var(--bx-border);
+}
+.bx-header-inner {
+  max-width: 1150px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 20px;
+}
+.brand {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--bx-ink);
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+}
+.main-nav { display: flex; gap: 4px; flex: 1; }
+.main-nav a {
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #4b5563;
+}
+.main-nav a:hover { background: var(--bx-blue-bg); color: var(--bx-blue-dark); }
+.main-nav a.active { background: var(--bx-blue-bg); color: var(--bx-blue-dark); }
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+/* เหรียญ + อวาตาร์ใน header */
+.coin-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bx-amber-bg);
+  border: 1.5px solid #fde68a;
+  color: var(--bx-amber-dark);
+  font-weight: 800;
+  font-size: 13.5px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.coin-chip .coin-mark {
+  width: 13px;
+  height: 13px;
+  border: 3px solid currentColor;
+  transform: rotate(18deg);
+  display: inline-block;
+  border-radius: 2px;
+}
+.avatar-chip {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid var(--bx-border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 800;
+  color: #191919;
+  cursor: pointer;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.icon-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #4b5563;
+  padding: 7px;
+  border-radius: 8px;
+  display: inline-flex;
+}
+.icon-btn:hover { background: #f3f4f6; color: var(--bx-ink); }
+.icon-btn svg { width: 19px; height: 19px; }
+.bell-btn { position: relative; }
+.bell-count {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: var(--bx-blue);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  min-width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+}
+.owner-chip {
+  background: var(--bx-amber-bg);
+  border: 1.5px solid #fde68a;
+  color: var(--bx-amber-dark);
+  font-weight: 800;
+  font-size: 12.5px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* ---------- แบนเนอร์ใหญ่ ---------- */
+.hero {
+  background: linear-gradient(135deg, #5b82f7 0%, #3b66f5 55%, #2b4fd0 100%);
+  color: #fff;
+  padding: 58px 20px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.hero.has-bg { padding: 120px 20px; }
+.hero-bg-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+.hero-bg-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(10, 14, 30, .55) 0%, rgba(10, 14, 30, .18) 60%);
+  z-index: 1;
+}
+.hero-inner {
+  max-width: 760px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 2;
+}
+.hero h1 { margin: 0 0 10px; font-size: 42px; letter-spacing: .5px; }
+.hero p {
+  margin: 0 auto 22px;
+  font-size: 17px;
+  opacity: .93;
+  max-width: 580px;
+  line-height: 1.75;
+}
+.hero-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.hero-user-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255, 255, 255, .16);
+  border: 1.5px solid rgba(255, 255, 255, .35);
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-weight: 700;
+  font-size: 15px;
+  margin-bottom: 18px;
+}
+.hero-user-line .avatar-chip {
+  width: 30px;
+  height: 30px;
+  background: #fbbf24;
+  border: none;
+  font-size: 15px;
+}
+
+/* ---------- ส่วนเนื้อหา ---------- */
+.section { max-width: 1150px; margin: 0 auto; padding: 26px 20px; }
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  gap: 12px;
+}
+.section-head h2 { margin: 0; font-size: 21px; }
+.see-all { color: var(--bx-blue-dark); font-weight: 700; font-size: 14px; white-space: nowrap; }
+.see-all:hover { text-decoration: underline; }
+
+/* ---------- แถวสถิติ ---------- */
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+/* ---------- ท้ายเว็บ ---------- */
+.bx-footer {
+  border-top: 1px solid var(--bx-border);
+  background: #fff;
+  text-align: center;
+  padding: 22px 16px;
+  color: var(--bx-muted);
+  font-size: 13.5px;
+  margin-top: 30px;
+}
