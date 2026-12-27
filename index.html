@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>BLOX — หน้าหลัก</title>
+<meta name="description" content="BLOX แพลตฟอร์มเกมของคุณ เล่น METRO DASH เพื่อน อวาตาร์ มาร์เก็ตเพลส และเหรียญ Blox">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233b66f5'/%3E%3Ctext x='16' y='23' font-size='16' font-weight='bold' text-anchor='middle' fill='white' font-family='sans-serif'%3EB%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700;800&display=swap" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/mobile.css">
+</head>
+<body>
+
+<!-- แถบประกาศจากเจ้าของระบบ (แสดงทุกหน้า) -->
+<div class="bx-announce" id="bxAnnounce" style="display:none">
+  <span>📢</span>
+  <span class="announce-text" id="bxAnnounceText"></span>
+  <button type="button" id="bxAnnounceClose" title="ปิดประกาศชั่วคราว">×</button>
+</div>
+
+<header class="bx-header">
+  <div class="bx-header-inner">
+    <button id="hamburgerBtn" class="hamburger" aria-label="เปิดเมนู">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z"/></svg>
+    </button>
+    <a class="brand" href="#/home">BL<span class="logo-o"></span>X</a>
+    <nav class="main-nav" id="mainNav">
+      <a href="#/games" data-nav="games">เกม</a>
+      <a href="#/market" data-nav="market">มาร์เก็ตเพลส</a>
+      <a href="#/charts" data-nav="charts">อันดับ</a>
+      <a href="#/currency" data-nav="currency">Blox</a>
+      <a href="#/blog" data-nav="blog">ห้องข่าว</a>
+    </nav>
+    <div class="header-actions" id="headerActions"></div>
+  </div>
+</header>
+
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="mobile-drawer" id="mobileDrawer" aria-label="เมนูมือถือ">
+  <div class="drawer-head">
+    <span class="brand">BL<span class="logo-o"></span>X</span>
+    <button class="drawer-close" id="drawerCloseBtn" aria-label="ปิดเมนู">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4 17.6 5 12 10.6 6.4 5z"/></svg>
+    </button>
+  </div>
+  <div class="drawer-user" id="drawerUser"></div>
+  <nav class="drawer-links" id="drawerLinks"></nav>
+</aside>
+
+<main id="app"></main>
+
+<nav class="bottom-nav" id="bottomNav">
+  <a href="#/home" data-bnav="home">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z"/></svg>
+    <span>หน้าหลัก</span>
+  </a>
+  <a href="#/games" data-bnav="games">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h12a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V9a4 4 0 0 1 4-4zm2 4v4m-2-2h4m7 0h2m-2-2h2m-9.5-1h5M8 15h8"/></svg>
+    <span>เกม</span>
+  </a>
+  <a href="#/market" data-bnav="market">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 7V6a5 5 0 0 1 10 0v1h3l-1 14H5L4 7h3zm2 0h6V6a3 3 0 0 0-6 0v1z"/></svg>
+    <span>มาร์เก็ต</span>
+  </a>
+  <a href="#/profile" data-bnav="profile">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm-8 9a8 8 0 0 1 16 0z"/></svg>
+    <span>โปรไฟล์</span>
+  </a>
+</nav>
+
+<footer class="bx-footer">© 2026 BLOX — เล่นกันได้ทุกที่ ทุกเครื่อง</footer>
+
+<!-- หน้าโหลดก่อนเข้าเกม -->
+<div class="game-load-overlay" id="bxGameLoad">
+  <div class="game-load-icon">🎮</div>
+  <h2 id="bxGameLoadTitle"></h2>
+  <p class="game-load-sub">BLOX GAME • กำลังเตรียมเข้าสู่เกม</p>
+  <div class="game-load-bar"><div class="game-load-fill" id="bxGameLoadBar"></div></div>
+  <p class="game-load-status" id="bxGameLoadStatus"></p>
+  <p class="game-load-tip">Tip: เก็บเหรียญในเกมให้ครบ แลกสกินนักวิ่งใหม่ได้ในร้านค้าของเกม!</p>
+  <button class="btn btn-ghost btn-sm" id="bxGameLoadCancel">✕ ยกเลิก</button>
+</div>
+
+<!-- เกมเล่นในเว็บ BLOX (iframe) -->
+<div class="game-player" id="bxGamePlayer">
+  <div class="game-player-bar">
+    <div class="gp-left">
+      <span>🎮</span>
+      <strong id="bxGamePlayerTitle"></strong>
+      <span class="gp-note">เล่นผ่านเว็บ BLOX</span>
+    </div>
+    <div class="gp-actions">
+      <button class="btn btn-ghost btn-sm" id="bxGamePlayerFullscreen">⛶ เต็มจอ</button>
+      <button class="btn btn-ghost btn-sm" id="bxGamePlayerNewTab">↗ แท็บใหม่</button>
+      <button class="btn btn-danger btn-sm" id="bxGamePlayerClose">✕ ออก</button>
+    </div>
+  </div>
+  <iframe id="bxGamePlayerFrame" class="game-player-frame" allowfullscreen allow="fullscreen; gamepad; autoplay"></iframe>
+</div>
+
+<!-- โมดัล (แผงรูปพื้นหลัง, ยืนยัน) -->
+<div class="bx-modal-overlay" id="bxModal"><div class="bx-modal" id="bxModalContent"></div></div>
+
+<div class="toast-wrap" id="bxToastWrap"></div>
+
+<script src="js/config.js" defer></script>
+<script src="js/storage.js" defer></script>
+<script src="js/ui.js" defer></script>
+<script src="js/router.js" defer></script>
+<script src="js/auth.js" defer></script>
+<script src="js/friends.js" defer></script>
+<script src="js/trade.js" defer></script>
+<script src="js/market.js" defer></script>
+<script src="js/avatar.js" defer></script>
+<script src="js/groups.js" defer></script>
+<script src="js/blog.js" defer></script>
+<script src="js/charts.js" defer></script>
+<script src="js/currency.js" defer></script>
+<script src="js/games.js" defer></script>
+<script src="js/appfiles.js" defer></script>
+<script src="js/backup.js" defer></script>
+<script src="js/owner.js" defer></script>
+<script src="js/background.js" defer></script>
+<script src="js/mobile.js" defer></script>
+<script src="js/pages/home.js" defer></script>
+<script src="js/pages/auth-pages.js" defer></script>
+<script src="js/pages/games-pages.js" defer></script>
+<script src="js/pages/market-pages.js" defer></script>
+<script src="js/pages/user-pages.js" defer></script>
+<script src="js/pages/social-pages.js" defer></script>
+<script src="js/pages/tools-pages.js" defer></script>
+<script src="js/main.js" defer></script>
+</body>
+</html>
